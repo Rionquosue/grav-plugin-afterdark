@@ -39,7 +39,6 @@ class AgeVerificationPlugin extends Plugin
             // Runs before other listeners so gated pages are unpublished before anything resolves the current page.
             'onPagesInitialized'  => ['onPagesInitialized', 1000],
             'onTwigSiteVariables' => ['onTwigSiteVariables', 0],
-            'onOutputGenerated'   => ['onOutputGenerated', 0],
         ]);
     }
 
@@ -145,29 +144,6 @@ class AgeVerificationPlugin extends Plugin
         }
 
         $this->grav['twig']->twig_vars['age_verified'] = $this->verified;
-    }
-
-    /**
-     * Injects the toggle bar directly after the opening `<body>` tag of HTML pages.
-     */
-    public function onOutputGenerated(Event $event)
-    {
-        $page = $event['page'];
-        if (!$page instanceof PageInterface || $page->templateFormat() !== 'html') {
-            return;
-        }
-
-        $output = $this->grav->output;
-        if (!is_string($output) || !preg_match('/<body\b[^>]*>/i', $output, $match, PREG_OFFSET_CAPTURE)) {
-            return;
-        }
-
-        $bar = $this->grav['twig']->processTemplate('partials/age-verification-bar.html.twig', [
-            'age_verified'           => $this->verified,
-            'age_verification_gated' => $this->gatedRoute,
-        ]);
-
-        $insert_at = $match[0][1] + strlen($match[0][0]);
-        $this->grav->output = substr($output, 0, $insert_at) . $bar . substr($output, $insert_at);
+        $this->grav['twig']->twig_vars['age_verification_gated'] = $this->gatedRoute;
     }
 }

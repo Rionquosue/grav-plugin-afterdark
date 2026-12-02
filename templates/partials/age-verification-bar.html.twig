@@ -1,17 +1,18 @@
 <div class="age-verification-bar"
+     role="radiogroup"
+     aria-labelledby="age-verification-label"
      data-age-verification-bar
      data-age-verified="{{ age_verified ? 'true' : 'false' }}"
      data-age-verification-gated="{{ age_verification_gated ? 'true' : 'false' }}">
-    <fieldset class="age-verification-bar__fieldset">
-        <legend class="age-verification-bar__legend">{{ "AGE_VERIFICATION.BAR_LABEL"|t }}</legend>
-        <label class="age-verification-bar__option">
-            <input type="radio" name="age_verification" value="hide"{% if not age_verified %} checked{% endif %}>
-            {{ "AGE_VERIFICATION.HIDE"|t }}
-        </label>
-        <label class="age-verification-bar__option">
-            <input type="radio" name="age_verification" value="show"{% if age_verified %} checked{% endif %}>
-            {{ "AGE_VERIFICATION.SHOW"|t }}
-        </label>
-    </fieldset>
+    <span id="age-verification-label" class="age-verification-bar__legend">{{ "AGE_VERIFICATION.BAR_LABEL"|t }}</span>
+    <input type="radio" id="age-verification-hide" class="age-verification-bar__input" name="age_verification" value="hide"{% if not age_verified %} checked{% endif %}>
+    <input type="radio" id="age-verification-show" class="age-verification-bar__input" name="age_verification" value="show"{% if age_verified %} checked{% endif %}>
+    <label for="age-verification-hide" class="age-verification-bar__option">{{ "AGE_VERIFICATION.HIDE"|t }}</label>
+    <span class="age-verification-bar__track">
+        <label for="age-verification-hide" class="age-verification-bar__half" aria-hidden="true"></label>
+        <label for="age-verification-show" class="age-verification-bar__half" aria-hidden="true"></label>
+        <span class="age-verification-bar__knob" aria-hidden="true"></span>
+    </span>
+    <label for="age-verification-show" class="age-verification-bar__option">{{ "AGE_VERIFICATION.SHOW"|t }}</label>
     <script src="{{ url('plugin://age-verification/assets/age-verification.js') }}" defer></script>
 </div>

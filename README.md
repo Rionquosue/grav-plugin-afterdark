@@ -18,7 +18,18 @@ After installation, it's recommended to **copy** the configuration file `user/pl
 
 ## Usage
 
-The plugin adds a toggle bar directly after the opening `<body>` tag of every HTML page. The bar has two radio buttons: **Hide** and **Show**. Age-restricted content is not sent to the browser until the visitor selects **Show**. Selecting **Hide** clears the verification and removes the content again. Neither change reloads the page.
+The plugin provides a slide toggle with two radio options, **Hide** and **Show**, as a block for the theme's navigation bar. Age-restricted content is not sent to the browser until the visitor selects **Show**. Selecting **Hide** clears the verification and removes the content again. Neither change reloads the page.
+
+### Placing the toggle
+
+Include the block where it should appear in the theme's navigation bar, including in the template used for 404 pages:
+
+```twig
+<nav class="navbar">
+    {# ... menu items ... #}
+    {% include 'partials/age-verification-bar.html.twig' %}
+</nav>
+```
 
 ### Marking pages as age-restricted
 
@@ -92,4 +103,4 @@ cookie_name: 'user-age-verified'
 
 ## Default Styling
 
-The plugin includes a default CSS file located in the `user/plugins/age-verification/assets` directory. This file defines the basic styling for the toggle bar. If `built_in_css` is set to `true` in the configuration file, these styles will be automatically applied. You can modify this file directly or add custom CSS in your theme to override the default styles as needed.
+The plugin includes a default CSS file located in the `user/plugins/age-verification/assets` directory. This file defines the basic styling for the slide toggle. If `built_in_css` is set to `true` in the configuration file, these styles will be automatically applied. You can modify this file directly or add custom CSS in your theme to override the default styles as needed.
