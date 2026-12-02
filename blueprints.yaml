@@ -58,20 +58,3 @@ form:
       validate:
         required: true
 
-    redirect_url:
-      type: text
-      label: 'Redirect URL for Underage Users'
-      default: 'https://www.google.com'
-    
-    protected_paths:
-      type: array
-      label: 'Protected Paths'
-      help: 'List of paths that require age verification. One path per line.'
-      value_only: true
-
-    excluded_paths:
-      type: array
-      label: 'Excluded Paths'
-      help: 'List of paths to exclude from age verification. One path per line.'
-      value_only: true
-

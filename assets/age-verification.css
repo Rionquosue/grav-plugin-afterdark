@@ -1,52 +1,35 @@
-.age-verification {
-    min-height: 100vh;
-    background-color: #212121;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.age-verification__wrapper {
-    width: 90vw;
-    max-width: 540px;
-    padding: 2em;
-    text-align: center;
-    background-color: #f5f5f5;
-    border-radius: 1rem;
-}
-
-.age-verification__form {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-}
-
-.age-verification__form .btn__yes, 
-.age-verification__form .btn__no {
+.age-verification-bar {
     width: 100%;
-    margin: 1em;
-} 
+    box-sizing: border-box;
+    padding: 0.5em 1em;
+    color: #f5f5f5;
+    background-color: #212121;
+}
 
-.age-verification__form .btn__yes {
+.age-verification-bar[aria-busy="true"] {
+    opacity: 0.7;
+}
+
+.age-verification-bar__fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em 1.5em;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.age-verification-bar__legend {
+    float: left;
+    padding: 0;
+    font-weight: bold;
+}
+
+.age-verification-bar__option {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
     cursor: pointer;
-    padding: 1em;
-    color: white;
-    background-color: rgba(14, 193, 47, 0.8);
-    border: none;
-    border-radius: .4rem;
-}
-
-.age-verification__form .btn__yes:hover,
-.age-verification__form .btn__yes:focus {
-    background-color: rgba(14, 193, 47, 0.98);
-    transition: background-color ease-in 0.3s;
-}
-
-.age-verification__form .btn__yes:active {
-    background-color: rgba(14, 193, 47, 0.9);
-}
-
-.age-verification__note {
-    font-size: 0.8em;
 }

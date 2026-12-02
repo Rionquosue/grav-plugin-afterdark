@@ -14,15 +14,52 @@ You should now have all the plugin files under
     /your/site/grav/user/plugins/age-verification
 ```
 
-After installation, it's recommended to **copy** the configuration file `user/plugins/age-verification/age-verification.yaml` to `user/config/plugins/` and the template file `user/plugins/age-verification/templates/age-verification.html.twig` to `user/themes/your-theme/templates/` to prevent them from being overwritten by future plugin updates.
+After installation, it's recommended to **copy** the configuration file `user/plugins/age-verification/age-verification.yaml` to `user/config/plugins/` and the template file `user/plugins/age-verification/templates/partials/age-verification-bar.html.twig` to `user/themes/your-theme/templates/partials/` to prevent them from being overwritten by future plugin updates.
 
 ## Usage
 
-Once installed, the plugin will prompt users to confirm they are 18 years or older before accessing the site's content. 
+The plugin adds a toggle bar directly after the opening `<body>` tag of every HTML page. The bar has two radio buttons: **Hide** and **Show**. Age-restricted content is not sent to the browser until the visitor selects **Show**. Selecting **Hide** clears the verification and removes the content again. Neither change reloads the page.
+
+### Marking pages as age-restricted
+
+Add `age_verification: true` to a page's frontmatter:
+
+```yaml
+---
+title: Card 5
+age_verification: true
+---
+```
+
+Until the visitor is verified, these pages are unpublished for the request: they are left out of `page.collection()`, `.published()` filters and menus, and their own URL returns 404.
+
+### Marking arbitrary markup as age-restricted
+
+The Twig variable `age_verified` is `true` once the visitor is verified:
+
+```twig
+{% if age_verified %}
+    <div class="card">...</div>
+{% endif %}
+```
+
+### Regions updated by the toggle
+
+Wrap every part of the theme that contains age-restricted content in an element with a `data-age-verification-region` attribute. Each name must be unique on the page. When the toggle changes, the plugin fetches the current URL again and replaces each region with the region of the same name from the response.
+
+```twig
+<div class="cards" data-age-verification-region="cards">
+    {% for card in page.collection() %}
+        {% include 'partials/card.html.twig' with { page: card } %}
+    {% endfor %}
+</div>
+```
+
+On the URL of an age-restricted page itself, the toggle replaces the whole `<body>`, switching between the page and the 404 page.
 
 ## Why Server-Side Verification
 
-Age verification is handled server-side to ensure that access restrictions cannot be bypassed by disabling JavaScript or manipulating client-side scripts. This approach provides a more secure and reliable method of enforcing age restrictions.
+Age-restricted content is filtered server-side, so it is never present in the HTML sent to an unverified visitor and cannot be revealed by inspecting the page or manipulating client-side scripts.
 
 ## Configuration
 
@@ -44,66 +81,15 @@ You can customize the plugin by editing the `age-verification.yaml` file. The fo
   Sets the name of the age verification cookie.  
   **Default:** `age_verified`
 
-- **redirect_url**:  
-  External URL to redirect underage users  
-  **Default:** `https://www.google.com`
-
-- **protected_paths**:
-  Specifies the list of paths that should require age verification. If defined, only these paths will be protected.  
-  **Default:** `[]` (empty, meaning all pages are protected except those in excluded_paths)
-
-- **excluded_paths**:
-  Specifies the list of paths that should be excluded from age verification. These paths will not be protected even if protected_paths is empty.  
-  **Default:** `['/typography']`
-
-**Example 1**
+**Example**
 
 ```yaml
 enabled: true
 built_in_css: true
-cookie_duration: 60 # seconds
-cookie_name: 'age_verified'
-redirect_url: 'https://www.google.com' # URL to redirect underage users
-protected_paths:
-excluded_paths:
-```
-
-**Example 2**
-
-```yaml
-enabled: true
-built_in_css: false
 cookie_duration: 86400 # 1 day in seconds (60 seconds * 60 minuts * 24 hours)
 cookie_name: 'user-age-verified'
-redirect_url: 'https://abmstudio.pl' # URL to redirect underage users
-protected_paths:
-excluded_paths:
-```
-
-## Protected and Excluded Paths (EXPERIMENTAL)
-
-### Protecting the Entire Site
-By default, if protected_paths is empty, the entire site will be protected, and users must verify their age to access any page except those listed in excluded_paths.
-
-### Protecting Specific Pages
-If you define protected_paths, only the specified paths will require age verification. All other pages will remain accessible without verification unless they are also listed in excluded_paths.
-
-### Excluding Specific Pages
-Use excluded_paths to exclude certain URLs from age verification. This is useful for pages like the redirect page to prevent infinite redirect loops.
-
-**Example 3**
-
-```yaml
-enabled: true
-built_in_css: true
-cookie_duration: 2592000 # 30 days in seconds
-cookie_name: 'age_verified'
-redirect_url: '/typography' # URL to redirect underage users
-protected_paths:
-excluded_paths:
-  - '/typography'
 ```
 
 ## Default Styling
 
-The plugin includes a default CSS file located in the `user/plugins/age-verification/assets` directory. This file defines the basic styling for the age verification prompt to ensure it has a consistent and user-friendly appearance. If `built_in_css` is set to `true` in the configuration file, these styles will be automatically applied. You can modify this file directly or add custom CSS in your theme to override the default styles as needed.
+The plugin includes a default CSS file located in the `user/plugins/age-verification/assets` directory. This file defines the basic styling for the toggle bar. If `built_in_css` is set to `true` in the configuration file, these styles will be automatically applied. You can modify this file directly or add custom CSS in your theme to override the default styles as needed.
