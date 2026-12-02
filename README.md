@@ -31,6 +31,17 @@ Include the block where it should appear in the theme's navigation bar, includin
 </nav>
 ```
 
+Each include can override the configured toggle text and CSS class:
+
+```twig
+{% include 'partials/age-verification-bar.html.twig' with {
+    label: '18+ content',
+    hide: 'Off',
+    show: 'On',
+    class: 'navbar-age-toggle'
+} %}
+```
+
 ### Marking pages as age-restricted
 
 Add `age_verification: true` to a page's frontmatter:
@@ -92,6 +103,22 @@ You can customize the plugin by editing the `age-verification.yaml` file. The fo
   Sets the name of the age verification cookie.  
   **Default:** `age_verified`
 
+- **toggle_label**:  
+  Text shown before the toggle. Empty uses the translated default.  
+  **Default:** `''`
+
+- **toggle_hide_text**:  
+  Text for the Hide option. Empty uses the translated default.  
+  **Default:** `''`
+
+- **toggle_show_text**:  
+  Text for the Show option. Empty uses the translated default.  
+  **Default:** `''`
+
+- **toggle_class**:  
+  Extra CSS class added to the toggle block, alongside `age-verification-bar`, for styling it independently.  
+  **Default:** `''`
+
 **Example**
 
 ```yaml
@@ -99,6 +126,10 @@ enabled: true
 built_in_css: true
 cookie_duration: 86400 # 1 day in seconds (60 seconds * 60 minuts * 24 hours)
 cookie_name: 'user-age-verified'
+toggle_label: 'Mature content'
+toggle_hide_text: 'Off'
+toggle_show_text: 'On'
+toggle_class: 'navbar-age-toggle'
 ```
 
 ## Default Styling

@@ -58,3 +58,23 @@ form:
       validate:
         required: true
 
+
+    toggle_label:
+      type: text
+      label: 'Toggle Label'
+      help: 'Text shown before the toggle. Leave empty to use the translated default.'
+
+    toggle_hide_text:
+      type: text
+      label: 'Toggle Hide Text'
+      help: 'Text for the Hide option. Leave empty to use the translated default.'
+
+    toggle_show_text:
+      type: text
+      label: 'Toggle Show Text'
+      help: 'Text for the Show option. Leave empty to use the translated default.'
+
+    toggle_class:
+      type: text
+      label: 'Toggle CSS Class'
+      help: 'Extra CSS class added to the toggle block for styling.'
