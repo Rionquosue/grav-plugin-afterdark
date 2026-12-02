@@ -2,7 +2,7 @@ enabled: true
 built_in_css: true
 cookie_duration: 60 # seconds
 cookie_name: 'age_verified'
-redirect_url: 'typography' # URL to redirect underage users
-protected_paths:
-excluded_paths:
-  - '/typography'
+toggle_label: '' # empty uses the translated default
+toggle_hide_text: '' # empty uses the translated default
+toggle_show_text: '' # empty uses the translated default
+toggle_class: '' # extra CSS class added to the toggle block

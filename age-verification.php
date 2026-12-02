@@ -1,103 +1,134 @@
 <?php
 namespace Grav\Plugin;
 
+use Grav\Common\Page\Interfaces\PageInterface;
+use Grav\Common\Page\Pages;
 use Grav\Common\Plugin;
+use Grav\Framework\Psr7\Response;
 use RocketTheme\Toolbox\Event\Event;
 
 class AgeVerificationPlugin extends Plugin
 {
+    /** @var bool Whether the current request carries the verification cookie. */
+    protected $verified = false;
+
+    /** @var bool Whether the requested URL belongs to a page flagged `age_verification: true`. */
+    protected $gatedRoute = false;
+
     public static function getSubscribedEvents(): array
     {
         return [
             'onPluginsInitialized' => ['onPluginsInitialized', 0],
-            'onTwigTemplatePaths' => ['onTwigTemplatePaths', 0],
+            'onTwigTemplatePaths'  => ['onTwigTemplatePaths', 0],
         ];
     }
 
     public function onPluginsInitialized()
     {
-        if (!$this->isAdmin()) {
-            $this->enable([
-                'onPagesInitialized'    => ['onPagesInitialized', 0],
-                'onTwigSiteVariables'   => ['onTwigSiteVariables', 0],
-            ]);
+        if ($this->isAdmin()) {
+            return;
         }
+
+        $this->handleToggleRequest();
+
+        $cookie_name = $this->config->get('plugins.age-verification.cookie_name', 'age_verified');
+        $cookies = $this->grav['request']->getCookieParams();
+        $this->verified = isset($cookies[$cookie_name]) && $cookies[$cookie_name] === 'true';
+
+        $this->enable([
+            // Runs before other listeners so gated pages are unpublished before anything resolves the current page.
+            'onPagesInitialized'  => ['onPagesInitialized', 1000],
+            'onTwigSiteVariables' => ['onTwigSiteVariables', 0],
+        ]);
+    }
+
+    /**
+     * Endpoint called by the toggle bar: a POST with `age_verification=show|hide` sets or clears the cookie.
+     */
+    protected function handleToggleRequest()
+    {
+        $request = $this->grav['request'];
+        if ($request->getMethod() !== 'POST') {
+            return;
+        }
+
+        $body = $request->getParsedBody();
+        $value = is_array($body) && isset($body['age_verification']) ? $body['age_verification'] : null;
+        if ($value !== 'show' && $value !== 'hide') {
+            return;
+        }
+
+        $cookie_name     = $this->config->get('plugins.age-verification.cookie_name', 'age_verified');
+        $cookie_duration = (int) $this->config->get('plugins.age-verification.cookie_duration', 2592000);
+        $show            = $value === 'show';
+
+        setcookie($cookie_name, $show ? 'true' : '', [
+            'expires'  => $show ? time() + $cookie_duration : time() - 3600,
+            'path'     => '/',
+            'secure'   => $this->grav['uri']->scheme(true) === 'https',
+            'httponly' => true,
+            'samesite' => 'Strict',
+        ]);
+
+        $this->grav->close(new Response(
+            200,
+            ['Content-Type' => 'application/json', 'Cache-Control' => 'no-store'],
+            json_encode(['verified' => $show])
+        ));
     }
 
     public function onPagesInitialized(Event $event)
     {
-        $uri = $this->grav['uri'];
-        $path = $uri->path();
+        /** @var Pages $pages */
+        $pages = $event['pages'];
+        $gated = $this->getGatedPaths($pages);
 
-        // Retrieve configuration settings
-        $redirect_url     = $this->config->get('plugins.age-verification.redirect_url', 'https://www.google.com');
-        $cookie_duration  = (int) $this->config->get('plugins.age-verification.cookie_duration', 2592000); // 30 days in seconds
-        $cookie_name      = $this->config->get('plugins.age-verification.cookie_name', 'age_verified');
-        $protected_paths  = $this->config->get('plugins.age-verification.protected_paths', []);
-        $excluded_paths   = $this->config->get('plugins.age-verification.excluded_paths', []);
+        $current = $pages->dispatch($this->grav['uri']->path() ?: '/', true);
+        $this->gatedRoute = $current instanceof PageInterface && in_array($current->path(), $gated, true);
 
-        // Determine if the current path should be protected
-        $should_protect = false;
-        if (!empty($protected_paths)) {
-            foreach ($protected_paths as $protected_path) {
-                if (strpos($path, $protected_path) === 0) {
-                    $should_protect = true;
-                    break;
-                }
-            }
-        } else {
-            $should_protect = true;
-            foreach ($excluded_paths as $excluded_path) {
-                if (strpos($path, $excluded_path) === 0) {
-                    $should_protect = false;
-                    break;
-                }
-            }
-        }
-
-        // If the current path should not be protected, do nothing
-        if (!$should_protect) {
+        if ($this->verified) {
             return;
         }
 
-        $request = $this->grav['request'];
-
-        // Handle form submission
-        if ($request->getMethod() === 'POST') {
-            $post = $request->getParsedBody();
-            
-            // Handle "Yes" button submission
-            if (isset($post['age_verify']) && $post['age_verify'] === 'true') {
-                // Set the age verification cookie
-                setcookie($cookie_name, 'true', [
-                    'expires'   => time() + $cookie_duration, // Cookie expiration time
-                    'path'      => '/',
-                    'secure'    => $this->grav['uri']->scheme(true) === 'https',
-                    'httponly'  => true,
-                    'samesite'  => 'Strict',
-                ]);
-
-                // Redirect back to the original page
-                $redirect = $uri->route();
-                $this->grav->redirect($redirect);
+        // Unpublished pages are left out of collections and menus, and their URLs return 404.
+        foreach ($gated as $path) {
+            $page = $pages->get($path);
+            if ($page) {
+                $page->published(false);
             }
-
-            // Handle "No" button submission
-            if (isset($post['age_verify_no']) && $post['age_verify_no'] === 'true') {
-                // Redirect to the specified URL
-                $this->grav->redirect($redirect_url);
-            }
-        }
-
-        // Check if the age verification cookie is set
-        if (!isset($_COOKIE[$cookie_name]) || $_COOKIE[$cookie_name] !== 'true') {
-            // Replace the current page with the age verification page
-            $page = $this->grav['page'];
-            $page->template('age-verification');
-            $page->content('');
         }
     }
 
+    /**
+     * Filesystem paths of every page whose frontmatter has `age_verification: true`,
+     * cached for as long as Grav's own pages cache is valid.
+     */
+    protected function getGatedPaths(Pages $pages): array
+    {
+        $cache = $this->grav['cache'];
+        $pages_cache_id = $pages->getPagesCacheId();
+        $cache_id = $pages_cache_id ? 'age-verification-' . $pages_cache_id : null;
+
+        if ($cache_id) {
+            $cached = $cache->fetch($cache_id);
+            if (is_array($cached)) {
+                return $cached;
+            }
+        }
+
+        $gated = [];
+        foreach ($pages->instances() as $path => $page) {
+            if ($page && $page->value('header.age_verification') === true) {
+                $gated[] = (string) $path;
+            }
+        }
+
+        if ($cache_id) {
+            $cache->save($cache_id, $gated);
+        }
+
+        return $gated;
+    }
 
     public function onTwigTemplatePaths()
     {
@@ -107,17 +138,12 @@ class AgeVerificationPlugin extends Plugin
 
     public function onTwigSiteVariables()
     {
-
-        // Add assets
         if ($this->config->get('plugins.age-verification.built_in_css')) {
             $this->grav['assets']
                 ->add('plugin://age-verification/assets/age-verification.css');
         }
 
-        // Pass variables to the Twig template
-        $this->grav['twig']->twig_vars['age_verification'] = [
-            'age_verification'       => 'ok',
-            'redirect_url' => $this->config->get('plugins.age-verification.redirect_url', 'https://www.google.com')
-        ];
+        $this->grav['twig']->twig_vars['age_verified'] = $this->verified;
+        $this->grav['twig']->twig_vars['age_verification_gated'] = $this->gatedRoute;
     }
 }
