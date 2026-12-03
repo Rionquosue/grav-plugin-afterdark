@@ -102,6 +102,25 @@
         dialog.showModal();
     }
 
+    // A click anywhere on the track switches to the other state. Without this, the half of the
+    // track that is already selected (where the knob sits) ignores the click.
+    document.addEventListener('click', function (event) {
+        var track = event.target instanceof Element ? event.target.closest('.afterdark-toggle__track') : null;
+        var bar = track ? track.closest(BAR) : null;
+        if (!bar) {
+            return;
+        }
+        event.preventDefault();
+        var shown = bar.querySelector('input[name="afterdark"]:checked');
+        var next = bar.querySelector('input[name="afterdark"][value="' + (shown && shown.value === 'show' ? 'hide' : 'show') + '"]');
+        if (!next) {
+            return;
+        }
+        next.checked = true;
+        next.focus({ preventScroll: true });
+        next.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+
     document.addEventListener('change', function (event) {
         var input = event.target;
         if (!(input instanceof HTMLInputElement) || input.name !== 'afterdark') {
