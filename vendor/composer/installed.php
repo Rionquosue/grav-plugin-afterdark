@@ -3,7 +3,7 @@
         'name' => 'rionquosue/grav-plugin-afterdark',
         'pretty_version' => 'dev-main',
         'version' => 'dev-main',
-        'reference' => '7408a7e11b696621336825c217667ef1fc7d8383',
+        'reference' => '839fee267e141a64ece212f7c3e5f52879bc335a',
         'type' => 'grav-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -22,7 +22,7 @@
         'rionquosue/grav-plugin-afterdark' => array(
             'pretty_version' => 'dev-main',
             'version' => 'dev-main',
-            'reference' => '7408a7e11b696621336825c217667ef1fc7d8383',
+            'reference' => '839fee267e141a64ece212f7c3e5f52879bc335a',
             'type' => 'grav-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),
