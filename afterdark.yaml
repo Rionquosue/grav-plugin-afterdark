@@ -10,6 +10,7 @@ confirm_title: '' # empty uses the translated default
 confirm_text: '' # empty uses the translated default
 confirm_yes_text: '' # empty uses the translated default
 confirm_no_text: '' # empty uses the translated default
+geo_enabled: false # look visitors up in the DB-IP Lite database and apply geo_blocked
 geo_blocked: [] # country ISO codes (GB) or country/state or province (US/Texas); empty turns location blocking off
 geo_update_schedule: '@daily' # Grav scheduler job that downloads each month's DB-IP Lite database once it is out
 geo_blocked_title: '' # empty uses the translated default

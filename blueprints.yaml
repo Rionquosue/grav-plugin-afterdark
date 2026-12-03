@@ -1,7 +1,7 @@
 name: After Dark
 slug: afterdark
 type: plugin
-version: 0.1.0
+version: 0.2.0
 description: Hides pages and markup flagged as after-dark content until the visitor switches the After Dark toggle on.
 icon: shield
 author:
@@ -109,8 +109,20 @@ form:
     geo_section:
       type: section
       title: 'Blocked Locations'
-      text: 'Visitors in these locations cannot switch After Dark on: they see the frame below, with only an OK button. Locations come from the free DB-IP IP to City Lite database (CC BY 4.0), which the Grav scheduler downloads; the frame links to DB-IP as its licence requires. While blocked locations are set and the database has not been downloaded yet, After Dark cannot be switched on anywhere.'
+      text: 'With GeoIP enabled, visitors in these locations cannot switch After Dark on: they see the frame below, with only an OK button. Locations come from the free DB-IP IP to City Lite database (CC BY 4.0), which the Grav scheduler downloads; the frame links to DB-IP as its licence requires. Until the database has been downloaded, no location is blocked.'
       underline: true
+
+    geo_enabled:
+      type: toggle
+      label: 'Enable GeoIP'
+      help: 'Look visitors up in the DB-IP Lite database and keep After Dark off in the blocked locations.'
+      highlight: 1
+      default: 0
+      options:
+        1: PLUGIN_ADMIN.ENABLED
+        0: PLUGIN_ADMIN.DISABLED
+      validate:
+        type: bool
 
     geo_blocked:
       type: selectize

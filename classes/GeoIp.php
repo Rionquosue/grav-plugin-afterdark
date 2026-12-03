@@ -23,16 +23,16 @@ final class GeoIp
     /**
      * Whether an address is in one of the blocked locations.
      * Each entry is a country ISO code (`GB`) or a country code and state or province name (`US/Texas`).
-     * An address the database has no location for is not blocked.
+     * An address the database has no location for is not blocked, and nothing is blocked
+     * until the database has been downloaded.
      *
      * @param string[] $blocked
-     * @throws RuntimeException when the database has not been downloaded yet
      */
     public static function isBlocked(string $ip, array $blocked): bool
     {
         $path = self::databasePath();
         if (!is_file($path)) {
-            throw new RuntimeException('the DB-IP Lite database has not been downloaded yet');
+            return false;
         }
 
         $reader = new Reader($path);

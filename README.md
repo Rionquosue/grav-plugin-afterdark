@@ -52,19 +52,19 @@ The frame is part of `partials/afterdark-toggle.html.twig`. A copy of that templ
 
 ### Blocked locations
 
-Visitors in a blocked location cannot switch After Dark on. Switching the toggle on shows them a frame with the blocked text and only an **OK** button, and the server refuses to set the After Dark cookie for them. A visitor who switched After Dark on and is later in a blocked location loses it.
+Location blocking is off until **Enable GeoIP** (`geo_enabled`) is switched on in the plugin settings. With it on, visitors in a blocked location cannot switch After Dark on. Switching the toggle on shows them a frame with the blocked text and only an **OK** button, and the server refuses to set the After Dark cookie for them. A visitor who switched After Dark on and is later in a blocked location loses it.
 
 Each entry in `geo_blocked` is a country ISO code (`GB`), or a country code, a slash and the English name of a state or province (`US/Texas`). Leaving the list empty turns location blocking off.
 
 Locations come from the free [DB-IP IP to City Lite](https://db-ip.com/db/download/ip-to-city-lite) database, published monthly under the Creative Commons Attribution 4.0 licence. The blocked frame carries the `IP Geolocation by DB-IP` link the licence requires. The database is looked up only when a visitor switches After Dark on, and on requests that carry the After Dark cookie. An address the database has no location for, such as a private network address, is not blocked.
 
-The Grav scheduler job `afterdark-geoip` downloads the database to `user/data/afterdark/` and checks for each new month's file on the `geo_update_schedule` schedule. The Grav scheduler must be running. To download the database straight away:
+While GeoIP is enabled and blocked locations are set, the Grav scheduler job `afterdark-geoip` downloads the database to `user/data/afterdark/` and checks for each new month's file on the `geo_update_schedule` schedule. The Grav scheduler must be running. To download the database straight away:
 
 ```bash
 bin/grav scheduler -r afterdark-geoip
 ```
 
-While blocked locations are set and the database has not been downloaded yet, After Dark cannot be switched on anywhere.
+Until the database has been downloaded, or if it cannot be read, no location is blocked: After Dark works on the visitor's word alone, with the age confirmation frame.
 
 Behind a proxy or CDN, the visitor's address must reach Grav: enable the matching `system.http_x_forwarded` setting so Grav reads it from the forwarded header.
 
@@ -166,6 +166,10 @@ You can customize the plugin by editing the `afterdark.yaml` file. The following
 - **confirm_no_text**:  
   Text for the button that leaves After Dark off. Empty uses the translated default.  
   **Default:** `''`
+
+- **geo_enabled**:  
+  Looks visitors up in the DB-IP Lite database and applies `geo_blocked`.  
+  **Default:** `false`
 
 - **geo_blocked**:  
   Locations where After Dark cannot be switched on: country ISO codes (`GB`) or `country/state or province` (`US/Texas`). Empty turns location blocking off.  

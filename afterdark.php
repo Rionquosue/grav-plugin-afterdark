@@ -115,6 +115,10 @@ class AfterdarkPlugin extends Plugin
      */
     protected function blockedLocations(): array
     {
+        if (!$this->config->get('plugins.afterdark.geo_enabled', false)) {
+            return [];
+        }
+
         $list = $this->config->get('plugins.afterdark.geo_blocked', []);
         if (is_string($list)) {
             $list = explode(',', $list);
@@ -125,7 +129,7 @@ class AfterdarkPlugin extends Plugin
 
     /**
      * Looks the visitor up in the DB-IP Lite database, once per request.
-     * If the lookup cannot be made (the database is not downloaded yet), the visitor is treated as blocked.
+     * Without a usable database no location is blocked, and After Dark works on the visitor's word alone.
      */
     protected function isBlockedLocation(): bool
     {
@@ -134,8 +138,8 @@ class AfterdarkPlugin extends Plugin
             try {
                 $this->blocked = $blocked && GeoIp::isBlocked(Uri::ip(), $blocked);
             } catch (\Throwable $e) {
-                $this->grav['log']->error('afterdark: location lookup failed, After Dark stays off: ' . $e->getMessage());
-                $this->blocked = true;
+                $this->grav['log']->error('afterdark: location lookup failed, no location is blocked: ' . $e->getMessage());
+                $this->blocked = false;
             }
         }
 
