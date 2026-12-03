@@ -9,7 +9,7 @@ use RocketTheme\Toolbox\Event\Event;
 
 class AfterdarkPlugin extends Plugin
 {
-    /** @var bool Whether the current request carries the verification cookie. */
+    /** @var bool Whether the current request carries a valid After Dark cookie. */
     protected $verified = false;
 
     /** @var bool Whether the requested URL belongs to a page flagged `afterdark: true`. */
@@ -33,7 +33,7 @@ class AfterdarkPlugin extends Plugin
 
         $cookie_name = $this->config->get('plugins.afterdark.cookie_name', 'afterdark_shown');
         $cookies = $this->grav['request']->getCookieParams();
-        $this->verified = isset($cookies[$cookie_name]) && $cookies[$cookie_name] === 'true';
+        $this->verified = $this->isCookieValid($cookies[$cookie_name] ?? null);
 
         $this->enable([
             // Runs before other listeners so gated pages are unpublished before anything resolves the current page.
@@ -58,12 +58,12 @@ class AfterdarkPlugin extends Plugin
             return;
         }
 
-        $cookie_name     = $this->config->get('plugins.afterdark.cookie_name', 'afterdark_shown');
-        $cookie_duration = (int) $this->config->get('plugins.afterdark.cookie_duration', 2592000);
-        $show            = $value === 'show';
+        $cookie_name = $this->config->get('plugins.afterdark.cookie_name', 'afterdark_shown');
+        $show        = $value === 'show';
 
-        setcookie($cookie_name, $show ? 'true' : '', [
-            'expires'  => $show ? time() + $cookie_duration : time() - 3600,
+        // A session cookie (no expiry) that holds the time it was set; see isCookieValid().
+        setcookie($cookie_name, $show ? (string) time() : '', [
+            'expires'  => $show ? 0 : time() - 3600,
             'path'     => '/',
             'secure'   => $this->grav['uri']->scheme(true) === 'https',
             'httponly' => true,
@@ -75,6 +75,22 @@ class AfterdarkPlugin extends Plugin
             ['Content-Type' => 'application/json', 'Cache-Control' => 'no-store'],
             json_encode(['verified' => $show])
         ));
+    }
+
+    /**
+     * The cookie lasts for the browser session, and is honoured for at most `max_lifetime`
+     * seconds after it was set, so a restored or long-running session still ends.
+     */
+    protected function isCookieValid($value): bool
+    {
+        if (!is_string($value) || !ctype_digit($value)) {
+            return false;
+        }
+
+        $max_lifetime = (int) $this->config->get('plugins.afterdark.max_lifetime', 57600);
+        $age = time() - (int) $value;
+
+        return $age >= 0 && $age <= $max_lifetime;
     }
 
     public function onPagesInitialized(Event $event)

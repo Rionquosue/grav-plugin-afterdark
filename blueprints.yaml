@@ -42,14 +42,14 @@ form:
       validate:
         type: bool
 
-    cookie_duration:
+    max_lifetime:
       type: number
-      label: 'Cookie Duration (seconds)'
-      default: 2592000 # 30 days
+      label: 'Maximum Lifetime (seconds)'
+      help: 'The After Dark cookie ends with the browser session, and is honoured for at most this many seconds after it was set.'
+      default: 57600 # 16 hours
       validate:
         type: int
         min: 1
-        help: 'Duration in seconds for which the After Dark cookie remains valid.'
 
     cookie_name:
       type: text

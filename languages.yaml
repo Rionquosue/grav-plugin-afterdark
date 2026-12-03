@@ -1,11 +1,13 @@
 en:
   AFTERDARK:
     BAR_LABEL: 'After Dark'
+    DESCRIPTION: '18+ toggle. Switching it on shows content for adults aged 18 or older.'
     HIDE: 'Hide'
     SHOW: 'Show (I am 18 or older)'
 
 pl:
   AFTERDARK:
     BAR_LABEL: 'After Dark'
+    DESCRIPTION: 'Przełącznik 18+. Włączenie go pokazuje treści dla dorosłych, którzy ukończyli 18 lat.'
     HIDE: 'Ukryj'
     SHOW: 'Pokaż (mam 18 lat lub więcej)'

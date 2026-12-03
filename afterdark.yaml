@@ -1,6 +1,6 @@
 enabled: true
 built_in_css: true
-cookie_duration: 60 # seconds
+max_lifetime: 57600 # seconds (16 hours); the cookie also ends with the browser session
 cookie_name: 'afterdark_shown'
 toggle_label: '' # empty uses the translated default
 toggle_hide_text: '' # empty uses the translated default

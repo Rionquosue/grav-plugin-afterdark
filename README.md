@@ -101,9 +101,9 @@ You can customize the plugin by editing the `afterdark.yaml` file. The following
   Determines if the plugin's default CSS styling is applied.  
   **Default:** `enabled` 
 
-- **cookie_duration**:  
-  Defines the duration (in seconds) for which the After Dark cookie remains valid.  
-  **Default:** `60` (60 seconds)
+- **max_lifetime**:  
+  The After Dark cookie is a session cookie, so it ends when the browser session ends. The server also stops honouring it this many seconds after it was set, even if the browser restores the session.  
+  **Default:** `57600` (16 hours)
 
 - **cookie_name**:  
   Sets the name of the After Dark cookie.  
@@ -130,7 +130,7 @@ You can customize the plugin by editing the `afterdark.yaml` file. The following
 ```yaml
 enabled: true
 built_in_css: true
-cookie_duration: 86400 # 1 day in seconds (60 seconds * 60 minuts * 24 hours)
+max_lifetime: 28800 # 8 hours in seconds
 cookie_name: 'user-afterdark'
 toggle_label: 'Mature content'
 toggle_hide_text: 'Off'

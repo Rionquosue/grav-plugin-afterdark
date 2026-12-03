@@ -12,7 +12,8 @@
     font-weight: bold;
 }
 
-.afterdark-toggle__input {
+.afterdark-toggle__input,
+.afterdark-toggle__sr-only {
     position: absolute;
     width: 1px;
     height: 1px;
