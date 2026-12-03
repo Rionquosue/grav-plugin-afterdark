@@ -3,6 +3,10 @@
 {% set av_hide = hide ?? (av_config.toggle_hide_text ?: "AFTERDARK.HIDE"|t) %}
 {% set av_show = show ?? (av_config.toggle_show_text ?: "AFTERDARK.SHOW"|t) %}
 {% set av_class = class ?? av_config.toggle_class %}
+{% set av_confirm_title = av_config.confirm_title ?: "AFTERDARK.CONFIRM_TITLE"|t %}
+{% set av_confirm_text = av_config.confirm_text ?: "AFTERDARK.CONFIRM_TEXT"|t %}
+{% set av_confirm_yes = av_config.confirm_yes_text ?: "AFTERDARK.CONFIRM_YES"|t %}
+{% set av_confirm_no = av_config.confirm_no_text ?: "AFTERDARK.CONFIRM_NO"|t %}
 <div class="afterdark-toggle{{ av_class ? ' ' ~ av_class }}"
      role="radiogroup"
      aria-labelledby="afterdark-label"
@@ -23,3 +27,18 @@
     <label for="afterdark-show" class="afterdark-toggle__option">{{ av_show }}</label>
     <script src="{{ url('plugin://afterdark/assets/afterdark.js') }}" defer></script>
 </div>
+{# Opens when the visitor switches After Dark on; After Dark stays off unless they select Yes. #}
+<dialog class="afterdark-confirm" data-afterdark-confirm aria-labelledby="afterdark-confirm-title" aria-describedby="afterdark-confirm-text">
+    <div class="afterdark-confirm__inner">
+        <h2 id="afterdark-confirm-title" class="afterdark-confirm__title">{{ av_confirm_title }}</h2>
+        <div id="afterdark-confirm-text" class="afterdark-confirm__text">
+            {% for paragraph in av_confirm_text|replace({"\r\n": "\n"})|trim|split("\n\n") %}
+                <p>{{ paragraph|trim|nl2br }}</p>
+            {% endfor %}
+        </div>
+        <form method="dialog" class="afterdark-confirm__actions">
+            <button type="submit" value="no" class="afterdark-confirm__button afterdark-confirm__button--no">{{ av_confirm_no }}</button>
+            <button type="submit" value="yes" class="afterdark-confirm__button afterdark-confirm__button--yes">{{ av_confirm_yes }}</button>
+        </form>
+    </div>
+</dialog>

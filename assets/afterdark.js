@@ -42,6 +42,24 @@
         }
     }
 
+    // Switching on asks for age confirmation first; nothing is requested until the visitor selects Yes.
+    function confirmAge(bar, input) {
+        var dialog = document.querySelector('[data-afterdark-confirm]');
+        restore(bar);
+        if (!dialog) {
+            console.error('After Dark: the age confirmation frame is missing; update partials/afterdark-toggle.html.twig.');
+            return;
+        }
+        dialog.returnValue = '';
+        dialog.addEventListener('close', function () {
+            if (dialog.returnValue === 'yes') {
+                input.checked = true;
+                apply(bar, input);
+            }
+        }, { once: true });
+        dialog.showModal();
+    }
+
     document.addEventListener('change', function (event) {
         var input = event.target;
         if (!(input instanceof HTMLInputElement) || input.name !== 'afterdark') {
@@ -52,6 +70,14 @@
             return;
         }
 
+        if (input.value === 'show' && bar.getAttribute('data-afterdark-shown') !== 'true') {
+            confirmAge(bar, input);
+            return;
+        }
+        apply(bar, input);
+    });
+
+    function apply(bar, input) {
         if (pending) {
             pending.abort();
         }
@@ -95,5 +121,5 @@
                 bar.removeAttribute('aria-busy');
             }
         });
-    });
+    }
 })();

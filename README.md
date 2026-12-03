@@ -42,6 +42,14 @@ Each include can override the configured toggle text and CSS class:
 } %}
 ```
 
+### Age confirmation
+
+Switching the toggle on first opens a frame at the bottom of the screen with the confirmation text and **Yes** and **No** buttons. While the frame is open the rest of the page cannot be used. After Dark is switched on only when the visitor selects **Yes**; **No** or the Escape key closes the frame and leaves it off. Switching After Dark off does not ask.
+
+The frame is a self-declaration. It does not meet laws that require a visitor's age to be verified, such as the UK Online Safety Act or US state laws like Texas HB 1181.
+
+The frame is part of `partials/afterdark-toggle.html.twig`. A copy of that template made before this version has no frame, and the toggle then refuses to switch on; copy the template again.
+
 ### Marking pages as after-dark
 
 Add `afterdark: true` to a page's frontmatter:
@@ -125,6 +133,22 @@ You can customize the plugin by editing the `afterdark.yaml` file. The following
   Extra CSS class added to the toggle block, alongside `afterdark-toggle`, for styling it independently.  
   **Default:** `''`
 
+- **confirm_title**:  
+  Heading of the age confirmation frame. Empty uses the translated default.  
+  **Default:** `''`
+
+- **confirm_text**:  
+  Text of the age confirmation frame. A blank line starts a new paragraph. Empty uses the translated default.  
+  **Default:** `''`
+
+- **confirm_yes_text**:  
+  Text for the button that switches After Dark on. Empty uses the translated default.  
+  **Default:** `''`
+
+- **confirm_no_text**:  
+  Text for the button that leaves After Dark off. Empty uses the translated default.  
+  **Default:** `''`
+
 **Example**
 
 ```yaml
@@ -140,7 +164,7 @@ toggle_class: 'navbar-afterdark'
 
 ## Default Styling
 
-The plugin includes a default CSS file located in the `user/plugins/afterdark/assets` directory. This file defines the basic styling for the slide toggle. If `built_in_css` is set to `true` in the configuration file, these styles will be automatically applied. You can modify this file directly or add custom CSS in your theme to override the default styles as needed.
+The plugin includes a default CSS file located in the `user/plugins/afterdark/assets` directory. This file defines the basic styling for the slide toggle and the age confirmation frame. If `built_in_css` is set to `true` in the configuration file, these styles will be automatically applied. You can modify this file directly or add custom CSS in your theme to override the default styles as needed.
 
 ## Credits
 

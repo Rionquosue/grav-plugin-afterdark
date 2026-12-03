@@ -4,6 +4,15 @@ en:
     DESCRIPTION: '18+ toggle. Switching it on shows content for adults aged 18 or older.'
     HIDE: 'Hide'
     SHOW: 'Show (I am 18 or older)'
+    CONFIRM_TITLE: 'Are you 18 or older?'
+    CONFIRM_TEXT: |
+      This part of the site contains material intended for adults only.
+
+      By selecting Yes, you confirm that you are at least 18 years old, or the age of majority where you live if that is higher, that viewing adult material is legal where you are, and that you will not show it to anyone under that age.
+
+      If you do not meet all of these conditions, select No.
+    CONFIRM_YES: 'Yes'
+    CONFIRM_NO: 'No'
 
 pl:
   AFTERDARK:
@@ -11,3 +20,12 @@ pl:
     DESCRIPTION: 'Przełącznik 18+. Włączenie go pokazuje treści dla dorosłych, którzy ukończyli 18 lat.'
     HIDE: 'Ukryj'
     SHOW: 'Pokaż (mam 18 lat lub więcej)'
+    CONFIRM_TITLE: 'Czy masz 18 lat lub więcej?'
+    CONFIRM_TEXT: |
+      Ta część strony zawiera treści przeznaczone wyłącznie dla dorosłych.
+
+      Wybierając Tak, potwierdzasz, że masz co najmniej 18 lat albo wiek pełnoletności obowiązujący w miejscu zamieszkania, jeśli jest wyższy, że oglądanie treści dla dorosłych jest legalne tam, gdzie się znajdujesz, oraz że nie pokażesz ich nikomu poniżej tego wieku.
+
+      Jeśli nie spełniasz wszystkich tych warunków, wybierz Nie.
+    CONFIRM_YES: 'Tak'
+    CONFIRM_NO: 'Nie'

@@ -78,3 +78,30 @@ form:
       type: text
       label: 'Toggle CSS Class'
       help: 'Extra CSS class added to the toggle block for styling.'
+
+    confirm_section:
+      type: section
+      title: 'Age Confirmation'
+      text: 'Switching After Dark on opens this frame. After Dark stays off until the visitor selects Yes. This is a self-declaration: it does not meet laws that require verified age, such as the UK Online Safety Act or US state laws like Texas HB 1181.'
+      underline: true
+
+    confirm_title:
+      type: text
+      label: 'Confirmation Title'
+      help: 'Heading of the confirmation frame. Leave empty to use the translated default.'
+
+    confirm_text:
+      type: textarea
+      label: 'Confirmation Text'
+      rows: 8
+      help: 'Text the visitor reads before answering. A blank line starts a new paragraph. Leave empty to use the translated default.'
+
+    confirm_yes_text:
+      type: text
+      label: 'Yes Button Text'
+      help: 'Text for the button that switches After Dark on. Leave empty to use the translated default.'
+
+    confirm_no_text:
+      type: text
+      label: 'No Button Text'
+      help: 'Text for the button that leaves After Dark off. Leave empty to use the translated default.'
