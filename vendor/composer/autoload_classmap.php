@@ -7,5 +7,5 @@ $baseDir = dirname($vendorDir);
 
 return array(
     'Composer\\InstalledVersions' => $vendorDir . '/composer/InstalledVersions.php',
-    'Grav\\Plugin\\AgeVerificationPlugin' => $baseDir . '/age-verification.php',
+    'Grav\\Plugin\\AfterdarkPlugin' => $baseDir . '/afterdark.php',
 );

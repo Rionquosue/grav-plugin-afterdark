@@ -1,11 +1,11 @@
 en:
-  AGE_VERIFICATION:
-    BAR_LABEL: 'Age-restricted content'
+  AFTERDARK:
+    BAR_LABEL: 'After Dark'
     HIDE: 'Hide'
     SHOW: 'Show (I am 18 or older)'
 
 pl:
-  AGE_VERIFICATION:
-    BAR_LABEL: 'Treści z ograniczeniem wiekowym'
+  AFTERDARK:
+    BAR_LABEL: 'After Dark'
     HIDE: 'Ukryj'
     SHOW: 'Pokaż (mam 18 lat lub więcej)'

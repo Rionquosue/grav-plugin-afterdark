@@ -1,0 +1,23 @@
+{% set av_config = config.plugins['afterdark'] %}
+{% set av_label = label ?? (av_config.toggle_label ?: "AFTERDARK.BAR_LABEL"|t) %}
+{% set av_hide = hide ?? (av_config.toggle_hide_text ?: "AFTERDARK.HIDE"|t) %}
+{% set av_show = show ?? (av_config.toggle_show_text ?: "AFTERDARK.SHOW"|t) %}
+{% set av_class = class ?? av_config.toggle_class %}
+<div class="afterdark-toggle{{ av_class ? ' ' ~ av_class }}"
+     role="radiogroup"
+     aria-labelledby="afterdark-label"
+     data-afterdark-toggle
+     data-afterdark-shown="{{ afterdark_shown ? 'true' : 'false' }}"
+     data-afterdark-gated="{{ afterdark_gated ? 'true' : 'false' }}">
+    <span id="afterdark-label" class="afterdark-toggle__legend">{{ av_label }}</span>
+    <input type="radio" id="afterdark-hide" class="afterdark-toggle__input" name="afterdark" value="hide"{% if not afterdark_shown %} checked{% endif %}>
+    <input type="radio" id="afterdark-show" class="afterdark-toggle__input" name="afterdark" value="show"{% if afterdark_shown %} checked{% endif %}>
+    <label for="afterdark-hide" class="afterdark-toggle__option">{{ av_hide }}</label>
+    <span class="afterdark-toggle__track">
+        <label for="afterdark-hide" class="afterdark-toggle__half" aria-hidden="true"></label>
+        <label for="afterdark-show" class="afterdark-toggle__half" aria-hidden="true"></label>
+        <span class="afterdark-toggle__knob" aria-hidden="true"></span>
+    </span>
+    <label for="afterdark-show" class="afterdark-toggle__option">{{ av_show }}</label>
+    <script src="{{ url('plugin://afterdark/assets/afterdark.js') }}" defer></script>
+</div>

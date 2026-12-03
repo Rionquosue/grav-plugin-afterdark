@@ -6,5 +6,5 @@ $vendorDir = dirname(__DIR__);
 $baseDir = dirname($vendorDir);
 
 return array(
-    'Grav\\Plugin\\AgeVerification\\' => array($baseDir . '/classes'),
+    'Grav\\Plugin\\Afterdark\\' => array($baseDir . '/classes'),
 );

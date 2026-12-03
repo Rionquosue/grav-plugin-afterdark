@@ -1,17 +1,17 @@
-name: Age Verification
-slug: age-verification
+name: After Dark
+slug: afterdark
 type: plugin
 version: 0.1.0
-description: Age verivication.
+description: Hides pages and markup flagged as after-dark content until the visitor switches the After Dark toggle on.
 icon: shield
 author:
-  name: n.morajda@abmstudio.pl
-  email: n.morajda@abmstudio.pl
-homepage: https://github.com/nmorajda/grav-plugin-age-verification
+  name: Rionquosue
+  url: https://github.com/Rionquosue
+homepage: https://github.com/Rionquosue/grav-plugin-afterdark
 demo: 
-keywords: grav, plugin
-bugs: https://github.com/nmorajda/grav-plugin-age-verification/issues
-docs: https://github.com/nmorajda/grav-plugin-age-verification/blob/develop/README.md
+keywords: grav, plugin, after dark, mature content, toggle
+bugs: https://github.com/Rionquosue/grav-plugin-afterdark/issues
+docs: https://github.com/Rionquosue/grav-plugin-afterdark/blob/main/README.md
 license: MIT
 
 dependencies:
@@ -49,12 +49,12 @@ form:
       validate:
         type: int
         min: 1
-        help: 'Duration in seconds for which the age verification cookie remains valid.'
+        help: 'Duration in seconds for which the After Dark cookie remains valid.'
 
     cookie_name:
       type: text
       label: 'Cookie Name'
-      default: 'age_verified'
+      default: 'afterdark_shown'
       validate:
         required: true
 

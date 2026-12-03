@@ -7,14 +7,14 @@ namespace Composer\Autoload;
 class ComposerStaticInit70ae1e0567acbab5e5fdd505e111852f
 {
     public static $prefixLengthsPsr4 = array (
-        'G' => 
+        'G' =>
         array (
-            'Grav\\Plugin\\AgeVerification\\' => 28,
+            'Grav\\Plugin\\Afterdark\\' => 22,
         ),
     );
 
     public static $prefixDirsPsr4 = array (
-        'Grav\\Plugin\\AgeVerification\\' => 
+        'Grav\\Plugin\\Afterdark\\' =>
         array (
             0 => __DIR__ . '/../..' . '/classes',
         ),
@@ -22,7 +22,7 @@ class ComposerStaticInit70ae1e0567acbab5e5fdd505e111852f
 
     public static $classMap = array (
         'Composer\\InstalledVersions' => __DIR__ . '/..' . '/composer/InstalledVersions.php',
-        'Grav\\Plugin\\AgeVerificationPlugin' => __DIR__ . '/../..' . '/age-verification.php',
+        'Grav\\Plugin\\AfterdarkPlugin' => __DIR__ . '/../..' . '/afterdark.php',
     );
 
     public static function getInitializer(ClassLoader $loader)

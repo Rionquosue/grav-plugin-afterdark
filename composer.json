@@ -1,14 +1,14 @@
 {
-  "name": "n-morajda-abmstudio-pl/age-verification",
+  "name": "rionquosue/grav-plugin-afterdark",
   "type": "grav-plugin",
-  "description": "Age verivication.",
+  "description": "Hides pages and markup flagged as after-dark content until the visitor switches the After Dark toggle on.",
   "keywords": ["plugin"],
-  "homepage": "https://github.com/n-morajda-abmstudio-pl/grav-plugin-age-verification",
+  "homepage": "https://github.com/Rionquosue/grav-plugin-afterdark",
   "license": "MIT",
   "authors": [
     {
-      "name": "n.morajda@abmstudio.pl",
-      "email": "n.morajda@abmstudio.pl",
+      "name": "Rionquosue",
+      "homepage": "https://github.com/Rionquosue",
       "role": "Developer"
     }
   ],
@@ -17,8 +17,8 @@
   },
   "autoload": {
     "psr-4": {
-      "Grav\\Plugin\\AgeVerification\\": "classes/"
+      "Grav\\Plugin\\Afterdark\\": "classes/"
     },
-    "classmap":  ["age-verification.php"]
+    "classmap":  ["afterdark.php"]
   }
 }

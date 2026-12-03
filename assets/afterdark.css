@@ -1,18 +1,18 @@
-.age-verification-bar {
+.afterdark-toggle {
     display: inline-flex;
     align-items: center;
     gap: 0.5em;
 }
 
-.age-verification-bar[aria-busy="true"] {
+.afterdark-toggle[aria-busy="true"] {
     opacity: 0.7;
 }
 
-.age-verification-bar__legend {
+.afterdark-toggle__legend {
     font-weight: bold;
 }
 
-.age-verification-bar__input {
+.afterdark-toggle__input {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -22,11 +22,11 @@
     white-space: nowrap;
 }
 
-.age-verification-bar__option {
+.afterdark-toggle__option {
     cursor: pointer;
 }
 
-.age-verification-bar__track {
+.afterdark-toggle__track {
     position: relative;
     display: inline-flex;
     flex-shrink: 0;
@@ -37,12 +37,12 @@
     transition: background-color 0.2s ease;
 }
 
-.age-verification-bar__half {
+.afterdark-toggle__half {
     flex: 1;
     cursor: pointer;
 }
 
-.age-verification-bar__knob {
+.afterdark-toggle__knob {
     position: absolute;
     top: 0.15em;
     left: 0.15em;
@@ -54,15 +54,15 @@
     transition: transform 0.2s ease;
 }
 
-#age-verification-show:checked ~ .age-verification-bar__track {
+#afterdark-show:checked ~ .afterdark-toggle__track {
     background-color: rgba(14, 193, 47, 0.9);
 }
 
-#age-verification-show:checked ~ .age-verification-bar__track .age-verification-bar__knob {
+#afterdark-show:checked ~ .afterdark-toggle__track .afterdark-toggle__knob {
     transform: translateX(1.25em);
 }
 
-.age-verification-bar__input:focus-visible ~ .age-verification-bar__track {
+.afterdark-toggle__input:focus-visible ~ .afterdark-toggle__track {
     outline: 2px solid currentColor;
     outline-offset: 2px;
 }

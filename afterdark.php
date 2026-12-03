@@ -7,12 +7,12 @@ use Grav\Common\Plugin;
 use Grav\Framework\Psr7\Response;
 use RocketTheme\Toolbox\Event\Event;
 
-class AgeVerificationPlugin extends Plugin
+class AfterdarkPlugin extends Plugin
 {
     /** @var bool Whether the current request carries the verification cookie. */
     protected $verified = false;
 
-    /** @var bool Whether the requested URL belongs to a page flagged `age_verification: true`. */
+    /** @var bool Whether the requested URL belongs to a page flagged `afterdark: true`. */
     protected $gatedRoute = false;
 
     public static function getSubscribedEvents(): array
@@ -31,7 +31,7 @@ class AgeVerificationPlugin extends Plugin
 
         $this->handleToggleRequest();
 
-        $cookie_name = $this->config->get('plugins.age-verification.cookie_name', 'age_verified');
+        $cookie_name = $this->config->get('plugins.afterdark.cookie_name', 'afterdark_shown');
         $cookies = $this->grav['request']->getCookieParams();
         $this->verified = isset($cookies[$cookie_name]) && $cookies[$cookie_name] === 'true';
 
@@ -43,7 +43,7 @@ class AgeVerificationPlugin extends Plugin
     }
 
     /**
-     * Endpoint called by the toggle bar: a POST with `age_verification=show|hide` sets or clears the cookie.
+     * Endpoint called by the toggle bar: a POST with `afterdark=show|hide` sets or clears the cookie.
      */
     protected function handleToggleRequest()
     {
@@ -53,13 +53,13 @@ class AgeVerificationPlugin extends Plugin
         }
 
         $body = $request->getParsedBody();
-        $value = is_array($body) && isset($body['age_verification']) ? $body['age_verification'] : null;
+        $value = is_array($body) && isset($body['afterdark']) ? $body['afterdark'] : null;
         if ($value !== 'show' && $value !== 'hide') {
             return;
         }
 
-        $cookie_name     = $this->config->get('plugins.age-verification.cookie_name', 'age_verified');
-        $cookie_duration = (int) $this->config->get('plugins.age-verification.cookie_duration', 2592000);
+        $cookie_name     = $this->config->get('plugins.afterdark.cookie_name', 'afterdark_shown');
+        $cookie_duration = (int) $this->config->get('plugins.afterdark.cookie_duration', 2592000);
         $show            = $value === 'show';
 
         setcookie($cookie_name, $show ? 'true' : '', [
@@ -100,14 +100,14 @@ class AgeVerificationPlugin extends Plugin
     }
 
     /**
-     * Filesystem paths of every page whose frontmatter has `age_verification: true`,
+     * Filesystem paths of every page whose frontmatter has `afterdark: true`,
      * cached for as long as Grav's own pages cache is valid.
      */
     protected function getGatedPaths(Pages $pages): array
     {
         $cache = $this->grav['cache'];
         $pages_cache_id = $pages->getPagesCacheId();
-        $cache_id = $pages_cache_id ? 'age-verification-' . $pages_cache_id : null;
+        $cache_id = $pages_cache_id ? 'afterdark-' . $pages_cache_id : null;
 
         if ($cache_id) {
             $cached = $cache->fetch($cache_id);
@@ -118,7 +118,7 @@ class AgeVerificationPlugin extends Plugin
 
         $gated = [];
         foreach ($pages->instances() as $path => $page) {
-            if ($page && $page->value('header.age_verification') === true) {
+            if ($page && $page->value('header.afterdark') === true) {
                 $gated[] = (string) $path;
             }
         }
@@ -138,12 +138,12 @@ class AgeVerificationPlugin extends Plugin
 
     public function onTwigSiteVariables()
     {
-        if ($this->config->get('plugins.age-verification.built_in_css')) {
+        if ($this->config->get('plugins.afterdark.built_in_css')) {
             $this->grav['assets']
-                ->add('plugin://age-verification/assets/age-verification.css');
+                ->add('plugin://afterdark/assets/afterdark.css');
         }
 
-        $this->grav['twig']->twig_vars['age_verified'] = $this->verified;
-        $this->grav['twig']->twig_vars['age_verification_gated'] = $this->gatedRoute;
+        $this->grav['twig']->twig_vars['afterdark_shown'] = $this->verified;
+        $this->grav['twig']->twig_vars['afterdark_gated'] = $this->gatedRoute;
     }
 }
