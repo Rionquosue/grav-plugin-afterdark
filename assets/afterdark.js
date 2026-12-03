@@ -42,6 +42,48 @@
         }
     }
 
+    function showBlocked(bar) {
+        var dialog = document.querySelector('[data-afterdark-blocked]');
+        restore(bar);
+        if (dialog) {
+            dialog.showModal();
+        }
+    }
+
+    function post(value, signal) {
+        var body = new FormData();
+        body.append('afterdark', value);
+        return fetch(window.location.href, {
+            method: 'POST',
+            body: body,
+            credentials: 'same-origin',
+            cache: 'no-store',
+            signal: signal
+        });
+    }
+
+    // With blocked locations set, asks the server first; a blocked visitor gets only the blocked frame.
+    function checkLocation(bar, input) {
+        restore(bar);
+        bar.setAttribute('aria-busy', 'true');
+        post('check').then(function (response) {
+            if (!response.ok) {
+                throw new Error('After Dark location check failed: ' + response.status);
+            }
+            return response.json();
+        }).then(function (result) {
+            if (result.blocked) {
+                showBlocked(bar);
+            } else {
+                confirmAge(bar, input);
+            }
+        }).catch(function (error) {
+            console.error(error);
+        }).finally(function () {
+            bar.removeAttribute('aria-busy');
+        });
+    }
+
     // Switching on asks for age confirmation first; nothing is requested until the visitor selects Yes.
     function confirmAge(bar, input) {
         var dialog = document.querySelector('[data-afterdark-confirm]');
@@ -71,7 +113,11 @@
         }
 
         if (input.value === 'show' && bar.getAttribute('data-afterdark-shown') !== 'true') {
-            confirmAge(bar, input);
+            if (bar.getAttribute('data-afterdark-geo') === 'true') {
+                checkLocation(bar, input);
+            } else {
+                confirmAge(bar, input);
+            }
             return;
         }
         apply(bar, input);
@@ -85,16 +131,12 @@
         pending = controller;
         bar.setAttribute('aria-busy', 'true');
 
-        var body = new FormData();
-        body.append('afterdark', input.value);
-
-        fetch(window.location.href, {
-            method: 'POST',
-            body: body,
-            credentials: 'same-origin',
-            cache: 'no-store',
-            signal: controller.signal
-        }).then(function (response) {
+        post(input.value, controller.signal).then(function (response) {
+            if (response.status === 403) {
+                var blocked = new Error('After Dark is not available in this location');
+                blocked.name = 'AfterdarkBlocked';
+                throw blocked;
+            }
             if (!response.ok) {
                 throw new Error('After Dark request failed: ' + response.status);
             }
@@ -111,6 +153,10 @@
             document.dispatchEvent(new CustomEvent('afterdark:change', { detail: { shown: input.value === 'show' } }));
         }).catch(function (error) {
             if (error.name === 'AbortError') {
+                return;
+            }
+            if (error.name === 'AfterdarkBlocked') {
+                showBlocked(bar);
                 return;
             }
             restore(bar);

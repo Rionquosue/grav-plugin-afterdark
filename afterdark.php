@@ -1,9 +1,12 @@
 <?php
 namespace Grav\Plugin;
 
+use Composer\Autoload\ClassLoader;
 use Grav\Common\Page\Interfaces\PageInterface;
 use Grav\Common\Page\Pages;
 use Grav\Common\Plugin;
+use Grav\Common\Uri;
+use Grav\Plugin\Afterdark\GeoIp;
 use Grav\Framework\Psr7\Response;
 use RocketTheme\Toolbox\Event\Event;
 
@@ -15,12 +18,21 @@ class AfterdarkPlugin extends Plugin
     /** @var bool Whether the requested URL belongs to a page flagged `afterdark: true`. */
     protected $gatedRoute = false;
 
+    /** @var bool|null Whether the visitor is in a blocked location; looked up only when needed. */
+    protected $blocked = null;
+
     public static function getSubscribedEvents(): array
     {
         return [
             'onPluginsInitialized' => ['onPluginsInitialized', 0],
             'onTwigTemplatePaths'  => ['onTwigTemplatePaths', 0],
+            'onSchedulerInitialized' => ['onSchedulerInitialized', 0],
         ];
+    }
+
+    public function autoload(): ClassLoader
+    {
+        return require __DIR__ . '/vendor/autoload.php';
     }
 
     public function onPluginsInitialized()
@@ -35,6 +47,11 @@ class AfterdarkPlugin extends Plugin
         $cookies = $this->grav['request']->getCookieParams();
         $this->verified = $this->isCookieValid($cookies[$cookie_name] ?? null);
 
+        // A visitor who switched After Dark on and is now in a blocked location loses it.
+        if ($this->verified && $this->isBlockedLocation()) {
+            $this->verified = false;
+        }
+
         $this->enable([
             // Runs before other listeners so gated pages are unpublished before anything resolves the current page.
             'onPagesInitialized'  => ['onPagesInitialized', 1000],
@@ -43,7 +60,8 @@ class AfterdarkPlugin extends Plugin
     }
 
     /**
-     * Endpoint called by the toggle bar: a POST with `afterdark=show|hide` sets or clears the cookie.
+     * Endpoint called by the toggle bar: a POST with `afterdark=show|hide` sets or clears the cookie,
+     * and `afterdark=check` reports whether the visitor's location is blocked.
      */
     protected function handleToggleRequest()
     {
@@ -54,8 +72,16 @@ class AfterdarkPlugin extends Plugin
 
         $body = $request->getParsedBody();
         $value = is_array($body) && isset($body['afterdark']) ? $body['afterdark'] : null;
-        if ($value !== 'show' && $value !== 'hide') {
+        if ($value !== 'show' && $value !== 'hide' && $value !== 'check') {
             return;
+        }
+
+        $blocked = $value !== 'hide' && $this->isBlockedLocation();
+        if ($value === 'check') {
+            $this->sendJson(200, ['blocked' => $blocked]);
+        }
+        if ($blocked) {
+            $value = 'hide';
         }
 
         $cookie_name = $this->config->get('plugins.afterdark.cookie_name', 'afterdark_shown');
@@ -70,11 +96,66 @@ class AfterdarkPlugin extends Plugin
             'samesite' => 'Strict',
         ]);
 
+        $this->sendJson($blocked ? 403 : 200, ['verified' => $show, 'blocked' => $blocked]);
+    }
+
+    protected function sendJson(int $status, array $data)
+    {
         $this->grav->close(new Response(
-            200,
+            $status,
             ['Content-Type' => 'application/json', 'Cache-Control' => 'no-store'],
-            json_encode(['verified' => $show])
+            json_encode($data)
         ));
+    }
+
+    /**
+     * Blocked locations from the settings: country ISO codes (`GB`) or `country/state or province` (`US/Texas`).
+     *
+     * @return string[]
+     */
+    protected function blockedLocations(): array
+    {
+        $list = $this->config->get('plugins.afterdark.geo_blocked', []);
+        if (is_string($list)) {
+            $list = explode(',', $list);
+        }
+
+        return array_values(array_filter(array_map('trim', (array) $list), 'strlen'));
+    }
+
+    /**
+     * Looks the visitor up in the DB-IP Lite database, once per request.
+     * If the lookup cannot be made (the database is not downloaded yet), the visitor is treated as blocked.
+     */
+    protected function isBlockedLocation(): bool
+    {
+        if ($this->blocked === null) {
+            $blocked = $this->blockedLocations();
+            try {
+                $this->blocked = $blocked && GeoIp::isBlocked(Uri::ip(), $blocked);
+            } catch (\Throwable $e) {
+                $this->grav['log']->error('afterdark: location lookup failed, After Dark stays off: ' . $e->getMessage());
+                $this->blocked = true;
+            }
+        }
+
+        return $this->blocked;
+    }
+
+    /**
+     * Keeps the DB-IP Lite database up to date while blocked locations are set.
+     */
+    public function onSchedulerInitialized(Event $event)
+    {
+        $at = trim((string) $this->config->get('plugins.afterdark.geo_update_schedule', ''));
+        if ($at === '' || !$this->blockedLocations()) {
+            return;
+        }
+
+        $job = $event['scheduler']->addFunction(GeoIp::class . '::update', [], 'afterdark-geoip');
+        $job->at($at);
+        $job->output('log://afterdark-geoip.out');
+        $job->backlink('/plugins/afterdark');
     }
 
     /**
@@ -161,5 +242,6 @@ class AfterdarkPlugin extends Plugin
 
         $this->grav['twig']->twig_vars['afterdark_shown'] = $this->verified;
         $this->grav['twig']->twig_vars['afterdark_gated'] = $this->gatedRoute;
+        $this->grav['twig']->twig_vars['afterdark_geo'] = (bool) $this->blockedLocations();
     }
 }

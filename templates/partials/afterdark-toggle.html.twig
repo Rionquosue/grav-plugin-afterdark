@@ -7,13 +7,17 @@
 {% set av_confirm_text = av_config.confirm_text ?: "AFTERDARK.CONFIRM_TEXT"|t %}
 {% set av_confirm_yes = av_config.confirm_yes_text ?: "AFTERDARK.CONFIRM_YES"|t %}
 {% set av_confirm_no = av_config.confirm_no_text ?: "AFTERDARK.CONFIRM_NO"|t %}
+{% set av_blocked_title = av_config.geo_blocked_title ?: "AFTERDARK.BLOCKED_TITLE"|t %}
+{% set av_blocked_text = av_config.geo_blocked_text ?: "AFTERDARK.BLOCKED_TEXT"|t %}
+{% set av_blocked_ok = av_config.geo_blocked_ok_text ?: "AFTERDARK.BLOCKED_OK"|t %}
 <div class="afterdark-toggle{{ av_class ? ' ' ~ av_class }}"
      role="radiogroup"
      aria-labelledby="afterdark-label"
      aria-describedby="afterdark-description"
      data-afterdark-toggle
      data-afterdark-shown="{{ afterdark_shown ? 'true' : 'false' }}"
-     data-afterdark-gated="{{ afterdark_gated ? 'true' : 'false' }}">
+     data-afterdark-gated="{{ afterdark_gated ? 'true' : 'false' }}"
+     data-afterdark-geo="{{ afterdark_geo ? 'true' : 'false' }}">
     <span id="afterdark-label" class="afterdark-toggle__legend">{{ av_label }}</span>
     <span id="afterdark-description" class="afterdark-toggle__sr-only">{{ "AFTERDARK.DESCRIPTION"|t }}</span>
     <input type="radio" id="afterdark-hide" class="afterdark-toggle__input" name="afterdark" value="hide"{% if not afterdark_shown %} checked{% endif %}>
@@ -42,3 +46,21 @@
         </form>
     </div>
 </dialog>
+{% if afterdark_geo %}
+{# Opens instead of the confirmation in a blocked location; After Dark cannot be switched on there. #}
+<dialog class="afterdark-confirm afterdark-confirm--blocked" data-afterdark-blocked aria-labelledby="afterdark-blocked-title" aria-describedby="afterdark-blocked-text">
+    <div class="afterdark-confirm__inner">
+        <h2 id="afterdark-blocked-title" class="afterdark-confirm__title">{{ av_blocked_title }}</h2>
+        <div id="afterdark-blocked-text" class="afterdark-confirm__text">
+            {% for paragraph in av_blocked_text|replace({"\r\n": "\n"})|trim|split("\n\n") %}
+                <p>{{ paragraph|trim|nl2br }}</p>
+            {% endfor %}
+        </div>
+        <form method="dialog" class="afterdark-confirm__actions">
+            <button type="submit" value="ok" class="afterdark-confirm__button afterdark-confirm__button--yes">{{ av_blocked_ok }}</button>
+        </form>
+        {# Required by the DB-IP Lite licence (CC BY 4.0) wherever its location results are used. #}
+        <p class="afterdark-confirm__attribution"><span aria-hidden="true">&#9432;</span> <a href="https://db-ip.com">IP Geolocation by DB-IP</a></p>
+    </div>
+</dialog>
+{% endif %}

@@ -135,3 +135,13 @@ html:has(.afterdark-confirm[open]) {
     outline: 2px solid currentColor;
     outline-offset: 2px;
 }
+
+.afterdark-confirm__attribution {
+    margin: 1em 0 0;
+    font-size: 0.75em;
+    opacity: 0.7;
+}
+
+.afterdark-confirm__attribution a {
+    color: inherit;
+}

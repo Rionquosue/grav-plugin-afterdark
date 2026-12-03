@@ -50,6 +50,24 @@ The frame is a self-declaration. It does not meet laws that require a visitor's 
 
 The frame is part of `partials/afterdark-toggle.html.twig`. A copy of that template made before this version has no frame, and the toggle then refuses to switch on; copy the template again.
 
+### Blocked locations
+
+Visitors in a blocked location cannot switch After Dark on. Switching the toggle on shows them a frame with the blocked text and only an **OK** button, and the server refuses to set the After Dark cookie for them. A visitor who switched After Dark on and is later in a blocked location loses it.
+
+Each entry in `geo_blocked` is a country ISO code (`GB`), or a country code, a slash and the English name of a state or province (`US/Texas`). Leaving the list empty turns location blocking off.
+
+Locations come from the free [DB-IP IP to City Lite](https://db-ip.com/db/download/ip-to-city-lite) database, published monthly under the Creative Commons Attribution 4.0 licence. The blocked frame carries the `IP Geolocation by DB-IP` link the licence requires. The database is looked up only when a visitor switches After Dark on, and on requests that carry the After Dark cookie. An address the database has no location for, such as a private network address, is not blocked.
+
+The Grav scheduler job `afterdark-geoip` downloads the database to `user/data/afterdark/` and checks for each new month's file on the `geo_update_schedule` schedule. The Grav scheduler must be running. To download the database straight away:
+
+```bash
+bin/grav scheduler -r afterdark-geoip
+```
+
+While blocked locations are set and the database has not been downloaded yet, After Dark cannot be switched on anywhere.
+
+Behind a proxy or CDN, the visitor's address must reach Grav: enable the matching `system.http_x_forwarded` setting so Grav reads it from the forwarded header.
+
 ### Marking pages as after-dark
 
 Add `afterdark: true` to a page's frontmatter:
@@ -147,6 +165,26 @@ You can customize the plugin by editing the `afterdark.yaml` file. The following
 
 - **confirm_no_text**:  
   Text for the button that leaves After Dark off. Empty uses the translated default.  
+  **Default:** `''`
+
+- **geo_blocked**:  
+  Locations where After Dark cannot be switched on: country ISO codes (`GB`) or `country/state or province` (`US/Texas`). Empty turns location blocking off.  
+  **Default:** `[]`
+
+- **geo_update_schedule**:  
+  When the scheduler checks for the month's DB-IP Lite database.  
+  **Default:** `'@daily'`
+
+- **geo_blocked_title**:  
+  Heading of the frame shown in a blocked location. Empty uses the translated default.  
+  **Default:** `''`
+
+- **geo_blocked_text**:  
+  Text of the frame shown in a blocked location. A blank line starts a new paragraph. Empty uses the translated default.  
+  **Default:** `''`
+
+- **geo_blocked_ok_text**:  
+  Text for the button that closes the blocked frame. Empty uses the translated default.  
   **Default:** `''`
 
 **Example**

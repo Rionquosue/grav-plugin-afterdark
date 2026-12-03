@@ -105,3 +105,41 @@ form:
       type: text
       label: 'No Button Text'
       help: 'Text for the button that leaves After Dark off. Leave empty to use the translated default.'
+
+    geo_section:
+      type: section
+      title: 'Blocked Locations'
+      text: 'Visitors in these locations cannot switch After Dark on: they see the frame below, with only an OK button. Locations come from the free DB-IP IP to City Lite database (CC BY 4.0), which the Grav scheduler downloads; the frame links to DB-IP as its licence requires. While blocked locations are set and the database has not been downloaded yet, After Dark cannot be switched on anywhere.'
+      underline: true
+
+    geo_blocked:
+      type: selectize
+      label: 'Blocked Locations'
+      size: large
+      placeholder: 'GB, US/Texas'
+      help: 'A country ISO code (GB), or a country code, a slash and the English name of a state or province (US/Texas). Leave empty to turn location blocking off.'
+      classes: fancy
+      validate:
+        type: commalist
+
+    geo_update_schedule:
+      type: text
+      label: 'Database Update Schedule'
+      default: '@daily'
+      help: 'When the Grav scheduler checks for the month''s DB-IP Lite database. It downloads only when a new month''s file is out. The Grav scheduler must be running.'
+
+    geo_blocked_title:
+      type: text
+      label: 'Blocked Title'
+      help: 'Heading of the frame shown in a blocked location. Leave empty to use the translated default.'
+
+    geo_blocked_text:
+      type: textarea
+      label: 'Blocked Text'
+      rows: 6
+      help: 'Text of the frame shown in a blocked location. A blank line starts a new paragraph. Leave empty to use the translated default.'
+
+    geo_blocked_ok_text:
+      type: text
+      label: 'OK Button Text'
+      help: 'Text for the button that closes the blocked frame. Leave empty to use the translated default.'

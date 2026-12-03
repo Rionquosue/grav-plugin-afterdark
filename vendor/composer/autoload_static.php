@@ -7,14 +7,22 @@ namespace Composer\Autoload;
 class ComposerStaticInit70ae1e0567acbab5e5fdd505e111852f
 {
     public static $prefixLengthsPsr4 = array (
-        'G' =>
+        'M' => 
+        array (
+            'MaxMind\\Db\\' => 11,
+        ),
+        'G' => 
         array (
             'Grav\\Plugin\\Afterdark\\' => 22,
         ),
     );
 
     public static $prefixDirsPsr4 = array (
-        'Grav\\Plugin\\Afterdark\\' =>
+        'MaxMind\\Db\\' => 
+        array (
+            0 => __DIR__ . '/..' . '/maxmind-db/reader/src/MaxMind/Db',
+        ),
+        'Grav\\Plugin\\Afterdark\\' => 
         array (
             0 => __DIR__ . '/../..' . '/classes',
         ),

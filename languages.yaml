@@ -13,6 +13,12 @@ en:
       If you do not meet all of these conditions, select No.
     CONFIRM_YES: 'Yes'
     CONFIRM_NO: 'No'
+    BLOCKED_TITLE: 'After Dark is not available in your location'
+    BLOCKED_TEXT: |
+      Laws where you are require age verification that this site does not provide.
+
+      After Dark cannot be switched on from your location.
+    BLOCKED_OK: 'OK'
 
 pl:
   AFTERDARK:
@@ -29,3 +35,9 @@ pl:
       Jeśli nie spełniasz wszystkich tych warunków, wybierz Nie.
     CONFIRM_YES: 'Tak'
     CONFIRM_NO: 'Nie'
+    BLOCKED_TITLE: 'After Dark nie jest dostępny w Twojej lokalizacji'
+    BLOCKED_TEXT: |
+      Prawo w miejscu, w którym się znajdujesz, wymaga weryfikacji wieku, której ta strona nie zapewnia.
+
+      Z Twojej lokalizacji nie można włączyć After Dark.
+    BLOCKED_OK: 'OK'
