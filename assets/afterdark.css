@@ -36,6 +36,15 @@
     border-radius: 0.75em;
     background-color: #9e9e9e;
     transition: background-color 0.2s ease;
+    cursor: pointer;
+}
+
+/* Click area: the track plus 5px on every side. A click anywhere in it switches After Dark (see afterdark.js). */
+.afterdark-toggle__track::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    z-index: 1;
 }
 
 .afterdark-toggle__half {
