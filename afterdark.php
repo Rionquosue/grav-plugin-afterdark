@@ -15,6 +15,9 @@ class AfterdarkPlugin extends Plugin
     /** @var bool Whether the current request carries a valid After Dark cookie. */
     protected $verified = false;
 
+    /** @var bool Whether the visitor already confirmed their age in this browser session. */
+    protected $confirmed = false;
+
     /** @var bool Whether the requested URL belongs to a page flagged `afterdark: true`. */
     protected $gatedRoute = false;
 
@@ -46,6 +49,7 @@ class AfterdarkPlugin extends Plugin
         $cookie_name = $this->config->get('plugins.afterdark.cookie_name', 'afterdark_shown');
         $cookies = $this->grav['request']->getCookieParams();
         $this->verified = $this->isCookieValid($cookies[$cookie_name] ?? null);
+        $this->confirmed = $this->verified || $this->isCookieValid($cookies[$cookie_name . '_confirmed'] ?? null);
 
         // A visitor who switched After Dark on and is now in a blocked location loses it.
         if ($this->verified && $this->isBlockedLocation()) {
@@ -87,14 +91,19 @@ class AfterdarkPlugin extends Plugin
         $cookie_name = $this->config->get('plugins.afterdark.cookie_name', 'afterdark_shown');
         $show        = $value === 'show';
 
-        // A session cookie (no expiry) that holds the time it was set; see isCookieValid().
-        setcookie($cookie_name, $show ? (string) time() : '', [
-            'expires'  => $show ? 0 : time() - 3600,
+        // Session cookies (no expiry) that hold the time they were set; see isCookieValid().
+        $options = [
             'path'     => '/',
             'secure'   => $this->grav['uri']->scheme(true) === 'https',
             'httponly' => true,
             'samesite' => 'Strict',
-        ]);
+        ];
+        setcookie($cookie_name, $show ? (string) time() : '', ['expires' => $show ? 0 : time() - 3600] + $options);
+
+        // Records the age confirmation for the rest of the browser session; switching off keeps it.
+        if ($show && !$this->isCookieValid($this->grav['request']->getCookieParams()[$cookie_name . '_confirmed'] ?? null)) {
+            setcookie($cookie_name . '_confirmed', (string) time(), ['expires' => 0] + $options);
+        }
 
         $this->sendJson($blocked ? 403 : 200, ['verified' => $show, 'blocked' => $blocked]);
     }
@@ -245,6 +254,7 @@ class AfterdarkPlugin extends Plugin
         }
 
         $this->grav['twig']->twig_vars['afterdark_shown'] = $this->verified;
+        $this->grav['twig']->twig_vars['afterdark_confirmed'] = $this->confirmed;
         $this->grav['twig']->twig_vars['afterdark_gated'] = $this->gatedRoute;
         $this->grav['twig']->twig_vars['afterdark_geo'] = (bool) $this->blockedLocations();
     }

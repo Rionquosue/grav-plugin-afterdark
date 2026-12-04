@@ -85,7 +85,13 @@
     }
 
     // Switching on asks for age confirmation first; nothing is requested until the visitor selects Yes.
+    // A visitor who confirmed earlier in this browser session is not asked again.
     function confirmAge(bar, input) {
+        if (bar.getAttribute('data-afterdark-confirmed') === 'true') {
+            input.checked = true;
+            apply(bar, input);
+            return;
+        }
         var dialog = document.querySelector('[data-afterdark-confirm]');
         restore(bar);
         if (!dialog) {
