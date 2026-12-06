@@ -2,6 +2,11 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5em;
+    color: var(--afterdark-label);
+}
+
+.afterdark-toggle:has(#afterdark-show:checked) {
+    color: var(--afterdark-label-on);
 }
 
 .afterdark-toggle[aria-busy="true"] {
@@ -34,7 +39,7 @@
     width: 2.75em;
     height: 1.5em;
     border-radius: 0.75em;
-    background-color: #9e9e9e;
+    background-color: var(--afterdark-track, #9e9e9e);
     transition: background-color 0.2s ease;
     cursor: pointer;
 }
@@ -59,13 +64,14 @@
     width: 1.2em;
     height: 1.2em;
     border-radius: 50%;
-    background-color: #ffffff;
+    background-color: var(--afterdark-knob, #ffffff);
     pointer-events: none;
     transition: transform 0.2s ease;
 }
 
 #afterdark-show:checked ~ .afterdark-toggle__track {
-    background-color: rgba(14, 193, 47, 0.9);
+    background-color: var(--afterdark-track-on, rgba(14, 193, 47, 0.9));
+    box-shadow: 0 0 12px var(--afterdark-glow, transparent);
 }
 
 #afterdark-show:checked ~ .afterdark-toggle__track .afterdark-toggle__knob {
@@ -73,7 +79,7 @@
 }
 
 .afterdark-toggle__input:focus-visible ~ .afterdark-toggle__track {
-    outline: 2px solid currentColor;
+    outline: 2px solid var(--afterdark-focus, currentColor);
     outline-offset: 2px;
 }
 

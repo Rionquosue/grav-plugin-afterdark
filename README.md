@@ -151,6 +151,10 @@ You can customize the plugin by editing the `afterdark.yaml` file. The following
   Extra CSS class added to the toggle block, alongside `afterdark-toggle`, for styling it independently.  
   **Default:** `''`
 
+- **colors** (Toggle Colours):  
+  The toggle's colours. They're written as CSS variables on `:root` (`--afterdark-label`, `--afterdark-label-on`, `--afterdark-track`, `--afterdark-track-on`, `--afterdark-knob`, `--afterdark-glow`, `--afterdark-focus`), with or without the built-in CSS, so a theme can use them too. An empty value uses the default.  
+  **Defaults:** label `#FEE78A`, label when on `#EAB308`, switch `#D9BF9738`, switch when on `#EAB308`, knob `#D9BF97`, glow when on `#EAB30873`, focus ring `#EAB308`
+
 - **confirm_title**:  
   Heading of the age confirmation frame. Empty uses the translated default.  
   **Default:** `''`

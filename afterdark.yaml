@@ -6,6 +6,14 @@ toggle_label: '' # empty uses the translated default
 toggle_hide_text: '' # empty uses the translated default
 toggle_show_text: '' # empty uses the translated default
 toggle_class: '' # extra CSS class added to the toggle block
+colors: # the toggle's colours, as CSS variables (--afterdark-*); empty uses the default
+  label: '#FEE78A'      # the label while After Dark is off
+  label_on: '#EAB308'   # the label while it is on
+  track: '#D9BF9738'    # the switch while off
+  track_on: '#EAB308'   # the switch while on
+  knob: '#D9BF97'       # the switch's knob
+  glow: '#EAB30873'     # the glow round the switch while on
+  focus: '#EAB308'      # the keyboard focus ring
 confirm_title: '' # empty uses the translated default
 confirm_text: '' # empty uses the translated default
 confirm_yes_text: '' # empty uses the translated default

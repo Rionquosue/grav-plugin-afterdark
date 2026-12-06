@@ -246,16 +246,47 @@ class AfterdarkPlugin extends Plugin
         $this->grav['twig']->twig_paths[] = __DIR__ . '/templates';
     }
 
+    /** The toggle's colours (Toggle Colours settings) and the CSS variable each sets. */
+    private const COLORS = [
+        'label' => ['--afterdark-label', '#FEE78A'],
+        'label_on' => ['--afterdark-label-on', '#EAB308'],
+        'track' => ['--afterdark-track', '#D9BF9738'],
+        'track_on' => ['--afterdark-track-on', '#EAB308'],
+        'knob' => ['--afterdark-knob', '#D9BF97'],
+        'glow' => ['--afterdark-glow', '#EAB30873'],
+        'focus' => ['--afterdark-focus', '#EAB308'],
+    ];
+
     public function onTwigSiteVariables()
     {
         if ($this->config->get('plugins.afterdark.built_in_css')) {
             $this->grav['assets']
                 ->add('plugin://afterdark/assets/afterdark.css');
         }
+        $this->grav['assets']->addInlineCss($this->colorsCss());
 
         $this->grav['twig']->twig_vars['afterdark_shown'] = $this->verified;
         $this->grav['twig']->twig_vars['afterdark_confirmed'] = $this->confirmed;
         $this->grav['twig']->twig_vars['afterdark_gated'] = $this->gatedRoute;
         $this->grav['twig']->twig_vars['afterdark_geo'] = (bool) $this->blockedLocations();
+    }
+
+    /**
+     * The Toggle Colours as CSS variables on :root. A colour left empty, or not a plain CSS colour
+     * (hex, rgb()/hsl() and the like, or a name), uses its default.
+     */
+    private function colorsCss(): string
+    {
+        $colors = (array) $this->config->get('plugins.afterdark.colors', []);
+        $declarations = [];
+        foreach (self::COLORS as $key => [$variable, $default]) {
+            $value = trim((string) ($colors[$key] ?? ''));
+            if ($value === '' || !preg_match('/^[#a-zA-Z0-9(),.%\s\/-]+$/', $value)) {
+                $value = $default;
+            }
+            $declarations[] = "{$variable}: {$value};";
+        }
+
+        return ':root { ' . implode(' ', $declarations) . ' }';
     }
 }

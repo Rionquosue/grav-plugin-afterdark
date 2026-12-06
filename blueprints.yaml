@@ -1,7 +1,7 @@
 name: After Dark
 slug: afterdark
 type: plugin
-version: 0.2.3
+version: 0.2.4
 description: Hides pages and markup flagged as after-dark content until the visitor switches the After Dark toggle on.
 icon: shield
 author:
@@ -78,6 +78,54 @@ form:
       type: text
       label: 'Toggle CSS Class'
       help: 'Extra CSS class added to the toggle block for styling.'
+
+    colors_section:
+      type: section
+      title: 'Toggle Colours'
+      text: 'The colours of the After Dark toggle. They apply with or without the built-in CSS, as CSS variables (--afterdark-label, --afterdark-track and so on) that a theme can also use. Empty uses the default.'
+      underline: true
+
+    colors.label:
+      type: colorpicker
+      label: 'Label'
+      default: '#FEE78A'
+      help: 'The toggle''s label while After Dark is off.'
+
+    colors.label_on:
+      type: colorpicker
+      label: 'Label (On)'
+      default: '#EAB308'
+      help: 'The label while After Dark is on.'
+
+    colors.track:
+      type: colorpicker
+      label: 'Switch'
+      default: '#D9BF9738'
+      help: 'The switch while After Dark is off.'
+
+    colors.track_on:
+      type: colorpicker
+      label: 'Switch (On)'
+      default: '#EAB308'
+      help: 'The switch while After Dark is on.'
+
+    colors.knob:
+      type: colorpicker
+      label: 'Knob'
+      default: '#D9BF97'
+      help: 'The switch''s knob.'
+
+    colors.glow:
+      type: colorpicker
+      label: 'Glow (On)'
+      default: '#EAB30873'
+      help: 'The glow round the switch while After Dark is on.'
+
+    colors.focus:
+      type: colorpicker
+      label: 'Focus Ring'
+      default: '#EAB308'
+      help: 'The outline round the switch when it has keyboard focus.'
 
     confirm_section:
       type: section
