@@ -83,7 +83,7 @@
     outline-offset: 2px;
 }
 
-/* Age confirmation frame: pinned to the bottom of the screen; the page behind it is inert until it closes. */
+/* Shared frame for age confirmation and access-blocked messages. */
 .afterdark-confirm {
     box-sizing: border-box;
     width: 100%;
@@ -96,6 +96,11 @@
     background-color: Canvas;
     color: CanvasText;
     box-shadow: 0 -0.25em 1.5em rgba(0, 0, 0, 0.35);
+}
+
+.afterdark-confirm[data-afterdark-confirm] {
+    margin: auto 0;
+    box-shadow: 0 0 1.5em rgba(0, 0, 0, 0.35);
 }
 
 .afterdark-confirm::backdrop {

@@ -44,7 +44,7 @@ Each include can override the configured toggle text and CSS class:
 
 ### Age confirmation
 
-Switching the toggle on first opens a frame at the bottom of the screen with the confirmation text and **Yes** and **No** buttons. While the frame is open the rest of the page cannot be used. After Dark is switched on only when the visitor selects **Yes**; **No** or the Escape key closes the frame and leaves it off. Switching After Dark off does not ask. Once a visitor selects **Yes**, they are not asked again for the rest of the browser session, even after switching After Dark off; a second session cookie, `<cookie_name>_confirmed`, records this and follows the same `max_lifetime` limit.
+Switching the toggle on first opens a frame in the middle of the screen with the confirmation text and **Yes** and **No** buttons. While the frame is open the rest of the page cannot be used. After Dark is switched on only when the visitor selects **Yes**; **No** or the Escape key closes the frame and leaves it off. Switching After Dark off does not ask. Once a visitor selects **Yes**, they are not asked again for the rest of the browser session, even after switching After Dark off; a second session cookie, `<cookie_name>_confirmed`, records this and follows the same `max_lifetime` limit.
 
 The frame is a self-declaration. It does not meet laws that require a visitor's age to be verified, such as the UK Online Safety Act or US state laws like Texas HB 1181.
 

@@ -1,3 +1,9 @@
+# v0.2.5
+## 12/07/2026
+
+1. [](#improved)
+    * Center the Yes/No age verification bar vertically while preserving its width.
+
 # v0.2.4
 ## 12/06/2026
 
