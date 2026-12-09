@@ -1,3 +1,11 @@
+# v0.2.7
+## 12/09/2026
+
+1. [](#improved)
+    * The switch's endpoint accepts only the exact request the switch sends: one form field, `afterdark=show|hide|check`, with no files, no query string and no other fields, from the same site. Anything else naming `afterdark` gets a 400 and sets no cookie
+    * Cookie values longer than a Unix time are refused
+    * The switch posts to the page's path without its query string
+
 # v0.2.6
 ## 12/09/2026
 
