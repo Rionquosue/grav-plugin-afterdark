@@ -66,6 +66,11 @@ class AfterdarkPlugin extends Plugin
     /**
      * Endpoint called by the toggle bar: a POST with `afterdark=show|hide` sets or clears the cookie,
      * and `afterdark=check` reports whether the visitor's location is blocked.
+     *
+     * Only the exact request the switch sends is accepted: a form body (multipart or URL-encoded) holding
+     * the one field `afterdark` with one of those three values, no files, no query string, from the same
+     * site. A request that names `afterdark` in any other way is refused (400); one that doesn't name it
+     * at all is left to the rest of the site.
      */
     protected function handleToggleRequest()
     {
@@ -75,9 +80,20 @@ class AfterdarkPlugin extends Plugin
         }
 
         $body = $request->getParsedBody();
-        $value = is_array($body) && isset($body['afterdark']) ? $body['afterdark'] : null;
-        if ($value !== 'show' && $value !== 'hide' && $value !== 'check') {
+        if (!is_array($body) || !array_key_exists('afterdark', $body)) {
             return;
+        }
+
+        $value = $body['afterdark'];
+        $type = strtolower(trim(explode(';', $request->getHeaderLine('Content-Type'))[0]));
+        $site = $request->getHeaderLine('Sec-Fetch-Site');
+        if (count($body) !== 1
+            || !in_array($value, ['show', 'hide', 'check'], true)
+            || !in_array($type, ['multipart/form-data', 'application/x-www-form-urlencoded'], true)
+            || $request->getUploadedFiles()
+            || $request->getUri()->getQuery() !== ''
+            || ($site !== '' && $site !== 'same-origin')) {
+            $this->sendJson(400, ['error' => 'invalid request']);
         }
 
         $blocked = $value !== 'hide' && $this->isBlockedLocation();
@@ -177,7 +193,8 @@ class AfterdarkPlugin extends Plugin
      */
     protected function isCookieValid($value): bool
     {
-        if (!is_string($value) || !ctype_digit($value)) {
+        // A Unix time in seconds: digits only, and no longer than a real one.
+        if (!is_string($value) || strlen($value) > 12 || !ctype_digit($value)) {
             return false;
         }
 

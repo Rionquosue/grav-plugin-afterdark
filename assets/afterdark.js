@@ -66,7 +66,8 @@
     function post(value, signal) {
         var body = new FormData();
         body.append('afterdark', value);
-        return fetch(window.location.href, {
+        // The page's own address without its query string: the endpoint takes no other input.
+        return fetch(window.location.pathname, {
             method: 'POST',
             body: body,
             credentials: 'same-origin',
