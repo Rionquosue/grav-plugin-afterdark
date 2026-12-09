@@ -107,6 +107,7 @@
     background-color: rgba(0, 0, 0, 0.8);
 }
 
+/* Stops the page scrolling behind a dialog; afterdark.js keeps the scrollbar's space while one is open. */
 html:has(.afterdark-confirm[open]) {
     overflow: hidden;
 }

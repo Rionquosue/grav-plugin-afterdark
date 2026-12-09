@@ -42,11 +42,24 @@
         }
     }
 
+    // Opens a dialog. The page stops scrolling behind it (see afterdark.css); if the page has a
+    // scrollbar, its space is kept so the page doesn't shift sideways, and given back on close.
+    function openDialog(dialog) {
+        var root = document.documentElement;
+        if (window.innerWidth - root.clientWidth > 0 && !root.style.scrollbarGutter) {
+            root.style.scrollbarGutter = 'stable';
+            dialog.addEventListener('close', function () {
+                root.style.scrollbarGutter = '';
+            }, { once: true });
+        }
+        dialog.showModal();
+    }
+
     function showBlocked(bar) {
         var dialog = document.querySelector('[data-afterdark-blocked]');
         restore(bar);
         if (dialog) {
-            dialog.showModal();
+            openDialog(dialog);
         }
     }
 
@@ -105,7 +118,7 @@
                 apply(bar, input);
             }
         }, { once: true });
-        dialog.showModal();
+        openDialog(dialog);
     }
 
     // A click anywhere on the track switches to the other state. Without this, the half of the
