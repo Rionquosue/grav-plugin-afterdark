@@ -1,3 +1,9 @@
+# v0.2.6
+## 12/09/2026
+
+1. [](#bugfix)
+    * While the age or location dialog is open, the page keeps its scrollbar's space so it doesn't shift sideways
+
 # v0.2.5
 ## 12/07/2026
 
