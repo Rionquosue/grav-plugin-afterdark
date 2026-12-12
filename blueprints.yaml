@@ -1,7 +1,7 @@
 name: After Dark
 slug: afterdark
 type: plugin
-version: 0.2.8
+version: 0.2.9
 description: Hides pages and markup flagged as after-dark content until the visitor switches the After Dark toggle on.
 icon: shield
 author:

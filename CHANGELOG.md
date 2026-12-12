@@ -1,3 +1,9 @@
+# v0.2.9
+## 12/11/2026
+
+1. [](#improved)
+    * The After Dark dashboard widget shows the DB-IP Lite database on one line: whether it is up to date and when it was last checked, beside **Check now**. Hover the status for what the last check found
+
 # v0.2.8
 ## 12/11/2026
 
