@@ -1,3 +1,14 @@
+# v0.2.8
+## 12/11/2026
+
+1. [](#new)
+    * Admin2 dashboard widgets (needs the API plugin). Their charts are copied from Admin2's Page Views widget, with After Dark in deep blue:
+        * **Page Views + After Dark**: page views and the visitors who switched After Dark on, per day or month, on one chart
+        * **After Dark**: the DB-IP Lite database's version and build date, when it was last checked and what was found, a **Check now** button, and the visitors who switched After Dark on
+    * Visitors who switch After Dark on are counted once per browser session, as one number per day in `user/data/afterdark/activations.json`; nothing about the visitor is stored
+2. [](#improved)
+    * Each DB-IP Lite check, scheduled or by hand, is recorded with its result, and only one runs at a time
+
 # v0.2.7
 ## 12/09/2026
 
