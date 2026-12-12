@@ -15,24 +15,16 @@ use Psr\Http\Message\ServerRequestInterface;
  */
 final class DashboardController extends AbstractApiController
 {
-    /** Chart time frames the widget offers, in days. */
-    private const RANGES = [7, 14, 30, 90];
-
     /**
-     * GET /afterdark/dashboard?days=7|14|30|90: the DB-IP Lite database and the last check,
-     * and per day the visitors who switched After Dark on and the site's page views
-     * (30 days when none is given).
+     * GET /afterdark/dashboard: the DB-IP Lite database and its last check, and, for the charts,
+     * the visitors who switched After Dark on and the site's page views (the Page Views widget's
+     * data) for each of the last 365 days and 24 months. The widgets pick their time frame from these.
      */
     public function status(ServerRequestInterface $request): ResponseInterface
     {
         $this->requirePermission($request, 'api.system.read');
 
-        $days = (int) ($request->getQueryParams()['days'] ?? 30);
-        if (!in_array($days, self::RANGES, true)) {
-            $days = 30;
-        }
-
-        return ApiResponse::create($this->payload($days));
+        return ApiResponse::create(['geo' => $this->geo()] + $this->series());
     }
 
     /**
@@ -53,33 +45,45 @@ final class DashboardController extends AbstractApiController
         return ApiResponse::create(['message' => $message, 'geo' => $this->geo()]);
     }
 
-    private function payload(int $days): array
+    /**
+     * Rows shaped like the Page Views chart's (`key`, `date` label as PopularityRange makes it, `views`),
+     * plus `visitors`, oldest first: 365 days and 24 months, so the widgets can compare a time frame
+     * with the one before it as the Page Views widget does.
+     */
+    private function series(): array
     {
-        $year = Activations::daily(365);
+        $store = new \Grav\Plugin\Api\Popularity\PopularityStore();
+        $views = $store->getDaily(365);
+        $monthlyViews = $store->getMonthly(24);
 
-        // Page views per day from the API plugin's popularity store (the Page Views widget's data),
-        // set beside the After Dark visitors for the combined chart.
-        $views = (new \Grav\Plugin\Api\Popularity\PopularityStore())->getDaily(365);
-        foreach ($year as $i => $row) {
-            $year[$i]['views'] = (int) ($views[$row['date']] ?? 0);
+        $daily = [];
+        $months = [];
+        foreach (Activations::daily(730) as $i => $row) {
+            $month = substr($row['date'], 0, 7);
+            $months[$month] = ($months[$month] ?? 0) + $row['visitors'];
+            if ($i >= 365) {
+                $daily[] = [
+                    'key' => $row['date'],
+                    'date' => date('M j', (int) strtotime($row['date'])),
+                    'views' => (int) ($views[$row['date']] ?? 0),
+                    'visitors' => $row['visitors'],
+                ];
+            }
         }
-        $sum = static function (array $rows): int {
-            return array_sum(array_column($rows, 'visitors'));
-        };
 
-        return [
-            'geo' => $this->geo(),
-            'activations' => [
-                'days' => $days,
-                'chart' => array_slice($year, -$days),
-                'summary' => [
-                    'today' => $year[364]['visitors'],
-                    'week' => $sum(array_slice($year, -7)),
-                    'month' => $sum(array_slice($year, -30)),
-                    'year' => $sum($year),
-                ],
-            ],
-        ];
+        $monthly = [];
+        for ($i = 23; $i >= 0; $i--) {
+            $at = (int) strtotime(date('Y-m-01') . " -{$i} months");
+            $month = date('Y-m', $at);
+            $monthly[] = [
+                'key' => $month,
+                'date' => date('M Y', $at),
+                'views' => (int) ($monthlyViews[$month] ?? 0),
+                'visitors' => (int) ($months[$month] ?? 0),
+            ];
+        }
+
+        return ['daily' => $daily, 'monthly' => $monthly];
     }
 
     private function geo(): array
