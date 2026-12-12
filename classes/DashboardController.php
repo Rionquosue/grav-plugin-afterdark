@@ -20,7 +20,8 @@ final class DashboardController extends AbstractApiController
 
     /**
      * GET /afterdark/dashboard?days=7|14|30|90: the DB-IP Lite database and the last check,
-     * and the visitors who switched After Dark on per day (30 days when none is given).
+     * and per day the visitors who switched After Dark on and the site's page views
+     * (30 days when none is given).
      */
     public function status(ServerRequestInterface $request): ResponseInterface
     {
@@ -55,6 +56,13 @@ final class DashboardController extends AbstractApiController
     private function payload(int $days): array
     {
         $year = Activations::daily(365);
+
+        // Page views per day from the API plugin's popularity store (the Page Views widget's data),
+        // set beside the After Dark visitors for the combined chart.
+        $views = (new \Grav\Plugin\Api\Popularity\PopularityStore())->getDaily(365);
+        foreach ($year as $i => $row) {
+            $year[$i]['views'] = (int) ($views[$row['date']] ?? 0);
+        }
         $sum = static function (array $rows): int {
             return array_sum(array_column($rows, 'visitors'));
         };

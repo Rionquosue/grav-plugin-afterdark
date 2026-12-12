@@ -1,6 +1,7 @@
 // Admin2 dashboard widget: the DB-IP Lite database After Dark uses for blocked locations (its release,
 // when DB-IP built it, when it was last checked, and a Check now button), and the visitors who switched
-// After Dark on per day, as a bar chart. A visitor counts once per browser session.
+// After Dark on per day, as a bar chart, and a second chart setting them beside the site's page views
+// per day (the Page Views widget's data). A visitor counts once per browser session.
 // Admin2 sets window.__GRAV_WIDGET_TAG to the element name it mounts, and provides the signed-in API
 // client (window.__GRAV_API) and toasts (window.__GRAV_TOAST).
 
@@ -45,6 +46,12 @@ const STYLE = `
   .bar { display: block; width: 100%; min-height: 1px; background: var(--primary); border-radius: 2px 2px 0 0; }
   .bar.zero { background: var(--border); }
   .axis { display: flex; justify-content: space-between; gap: .5rem; color: var(--muted-foreground); font-size: .6875rem; }
+  .pairs li { gap: 1px; }
+  .pairs .bar.views { background: var(--muted-foreground); opacity: .45; }
+  .legend { display: flex; flex-wrap: wrap; gap: .25rem .75rem; color: var(--muted-foreground); font-size: .75rem; }
+  .legend span { display: inline-flex; align-items: center; gap: .375rem; }
+  .swatch { width: .625rem; height: .625rem; border-radius: 2px; background: var(--primary); }
+  .swatch.views { background: var(--muted-foreground); opacity: .45; }
   .note { margin: 0; color: var(--muted-foreground); }
   .error { color: var(--destructive); }
   .warn { color: var(--warning, #d97706); }
@@ -214,6 +221,61 @@ class AfterdarkWidget extends HTMLElement {
     return section;
   }
 
+  // Page views (the Page Views widget's data) and After Dark visitors per day, side by side on one scale.
+  #viewsSection(activations) {
+    const section = el('section');
+    const head = el('div', 'head');
+    head.append(el('h4', '', 'Page views and After Dark'));
+    section.append(head);
+
+    const rows = activations.chart;
+    const views = rows.reduce((total, row) => total + row.views, 0);
+    const visitors = rows.reduce((total, row) => total + row.visitors, 0);
+    const stats = el('div', 'stats');
+    const per100 = views ? ((100 * visitors) / views).toFixed(1) : '0.0';
+    for (const [label, value] of [[`Page views, ${rows.length} days`, views], [`After Dark visitors, ${rows.length} days`, visitors], ['Visitors per 100 views', per100]]) {
+      const stat = el('div', 'stat');
+      stat.append(el('strong', '', String(value)), el('span', '', label));
+      stats.append(stat);
+    }
+    section.append(stats);
+
+    const legend = el('div', 'legend');
+    legend.setAttribute('aria-hidden', 'true');
+    for (const [className, label] of [['swatch views', 'Page views'], ['swatch', 'After Dark visitors']]) {
+      const item = el('span');
+      item.append(el('i', className), document.createTextNode(label));
+      legend.append(item);
+    }
+    section.append(legend);
+
+    const max = Math.max(1, ...rows.map((row) => Math.max(row.views, row.visitors)));
+    const chart = el('ul', 'chart pairs');
+    chart.setAttribute('aria-label', `Page views and After Dark visitors, per day, last ${rows.length} days`);
+    for (const row of rows) {
+      const item = el('li');
+      const text = `${dayLabel(row.date)}: ${row.views} page view${row.views === 1 ? '' : 's'}, ${row.visitors} After Dark visitor${row.visitors === 1 ? '' : 's'}`;
+      item.title = text;
+      for (const [value, className] of [[row.views, 'views'], [row.visitors, '']]) {
+        const bar = el('span', `bar ${className}${value ? '' : ' zero'}`);
+        bar.setAttribute('aria-hidden', 'true');
+        bar.style.height = `${(100 * value) / max}%`;
+        item.append(bar);
+      }
+      item.append(el('span', 'sr-only', text));
+      chart.append(item);
+    }
+    section.append(chart);
+
+    if (rows.length) {
+      const axis = el('div', 'axis');
+      axis.setAttribute('aria-hidden', 'true');
+      axis.append(el('span', '', dayLabel(rows[0].date)), el('span', '', `Peak ${max}`), el('span', '', dayLabel(rows[rows.length - 1].date)));
+      section.append(axis);
+    }
+    return section;
+  }
+
   #render() {
     const card = el('div', 'card');
     const head = el('div', 'head');
@@ -225,7 +287,11 @@ class AfterdarkWidget extends HTMLElement {
     } else if (this.#error) {
       card.append(el('p', 'note error', this.#error));
     } else {
-      card.append(this.#geoSection(this.#data.geo), this.#activationSection(this.#data.activations));
+      card.append(
+        this.#geoSection(this.#data.geo),
+        this.#activationSection(this.#data.activations),
+        this.#viewsSection(this.#data.activations),
+      );
     }
 
     this.shadowRoot.replaceChildren(el('style', '', STYLE), card);
