@@ -69,10 +69,74 @@ final class GeoIp
     }
 
     /**
-     * Scheduler job: downloads this month's database once DB-IP has published it.
-     * Until then, a site with no database gets last month's.
+     * Scheduler job, and the widget's Check now: downloads this month's database once DB-IP has
+     * published it. Until then, a site with no database gets last month's. Each run is recorded
+     * for status().
      */
     public static function update(): string
+    {
+        // One check at a time: the scheduler and Check now share the download files.
+        Folder::create(dirname(self::databasePath()));
+        $lock = fopen(self::databasePath() . '.lock', 'c');
+        if ($lock === false || !flock($lock, LOCK_EX | LOCK_NB)) {
+            return 'A DB-IP Lite check is already running';
+        }
+
+        try {
+            $result = self::checkForUpdate();
+        } catch (\Throwable $e) {
+            self::recordCheck(null, $e->getMessage());
+            throw $e;
+        } finally {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
+        self::recordCheck($result, null);
+
+        return $result;
+    }
+
+    /**
+     * The installed database and the last check, for the dashboard widget: the release month,
+     * when DB-IP built it, and when the last check ran (scheduled or manual) with what it found.
+     *
+     * @return array{installed: bool, release: ?string, built: ?int, checked: ?int, result: ?string, error: ?string}
+     */
+    public static function status(): array
+    {
+        $path = self::databasePath();
+        $built = null;
+        if (is_file($path)) {
+            try {
+                $reader = new Reader($path);
+                $built = (int) $reader->metadata()->buildEpoch;
+                $reader->close();
+            } catch (\Throwable $e) {
+                $built = null;
+            }
+        }
+
+        $check = is_file($path . '.check.json') ? json_decode((string) file_get_contents($path . '.check.json'), true) : null;
+        $check = is_array($check) ? $check : [];
+
+        return [
+            'installed' => is_file($path),
+            'release' => self::installedRelease(),
+            'built' => $built,
+            'checked' => isset($check['checked']) ? (int) $check['checked'] : null,
+            'result' => isset($check['result']) ? (string) $check['result'] : null,
+            'error' => isset($check['error']) ? (string) $check['error'] : null,
+        ];
+    }
+
+    private static function recordCheck(?string $result, ?string $error): void
+    {
+        $path = self::databasePath();
+        Folder::create(dirname($path));
+        file_put_contents($path . '.check.json', json_encode(['checked' => time(), 'result' => $result, 'error' => $error]));
+    }
+
+    private static function checkForUpdate(): string
     {
         $path = self::databasePath();
         $installed = self::installedRelease();

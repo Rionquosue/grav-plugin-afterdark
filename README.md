@@ -64,9 +64,20 @@ While GeoIP is enabled and blocked locations are set, the Grav scheduler job `af
 bin/grav scheduler -r afterdark-geoip
 ```
 
+With Admin2, the **Check now** button on the After Dark dashboard widget does the same.
+
 Until the database has been downloaded, or if it cannot be read, no location is blocked: After Dark works on the visitor's word alone, with the age confirmation frame.
 
 Behind a proxy or CDN, the visitor's address must reach Grav: enable the matching `system.http_x_forwarded` setting so Grav reads it from the forwarded header.
+
+### Dashboard widget
+
+With Admin2 and the API plugin, the dashboard has an **After Dark** widget, for accounts with the System read permission:
+
+- **DB-IP Lite database:** the installed release (its month), the date DB-IP built it, when it was last checked by the scheduler or by hand and what that check found, and the update schedule. **Check now** (System write permission) checks DB-IP straight away and downloads a newer database if one is out. Only one check runs at a time.
+- **Visitors who switched it on:** today, the last 7 and 30 days and the last 12 months, and a bar chart per day over 7, 14, 30 or 90 days. A visitor counts once per browser session, the first time they confirm their age; switching off and on again doesn't count twice. Visitors in a blocked location aren't counted. Only a number per day is stored, in `user/data/afterdark/activations.json`, kept for 400 days.
+
+The widget's data comes from `GET /api/v1/afterdark/dashboard?days=7|14|30|90`, and Check now posts to `/api/v1/afterdark/geoip/check`.
 
 ### Marking pages as after-dark
 

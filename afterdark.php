@@ -6,6 +6,8 @@ use Grav\Common\Page\Interfaces\PageInterface;
 use Grav\Common\Page\Pages;
 use Grav\Common\Plugin;
 use Grav\Common\Uri;
+use Grav\Plugin\Afterdark\Activations;
+use Grav\Plugin\Afterdark\DashboardController;
 use Grav\Plugin\Afterdark\GeoIp;
 use Grav\Framework\Psr7\Response;
 use RocketTheme\Toolbox\Event\Event;
@@ -30,6 +32,8 @@ class AfterdarkPlugin extends Plugin
             'onPluginsInitialized' => ['onPluginsInitialized', 0],
             'onTwigTemplatePaths'  => ['onTwigTemplatePaths', 0],
             'onSchedulerInitialized' => ['onSchedulerInitialized', 0],
+            'onApiRegisterRoutes' => ['onApiRegisterRoutes', 0],
+            'onApiDashboardWidgets' => ['onApiDashboardWidgets', 0],
         ];
     }
 
@@ -117,8 +121,14 @@ class AfterdarkPlugin extends Plugin
         setcookie($cookie_name, $show ? (string) time() : '', ['expires' => $show ? 0 : time() - 3600] + $options);
 
         // Records the age confirmation for the rest of the browser session; switching off keeps it.
+        // The first confirmation in a session counts the visitor for the dashboard widget.
         if ($show && !$this->isCookieValid($this->grav['request']->getCookieParams()[$cookie_name . '_confirmed'] ?? null)) {
             setcookie($cookie_name . '_confirmed', (string) time(), ['expires' => 0] + $options);
+            try {
+                Activations::record();
+            } catch (\Throwable $e) {
+                $this->grav['log']->error('afterdark: could not count the visitor: ' . $e->getMessage());
+            }
         }
 
         $this->sendJson($blocked ? 403 : 200, ['verified' => $show, 'blocked' => $blocked]);
@@ -185,6 +195,37 @@ class AfterdarkPlugin extends Plugin
         $job->at($at);
         $job->output('log://afterdark-geoip.out');
         $job->backlink('/plugins/afterdark');
+    }
+
+    /**
+     * API routes behind the Admin2 dashboard widget (classes/DashboardController.php).
+     */
+    public function onApiRegisterRoutes(Event $event): void
+    {
+        $routes = $event['routes'];
+        $routes->get('/afterdark/dashboard', [DashboardController::class, 'status']);
+        $routes->post('/afterdark/geoip/check', [DashboardController::class, 'check']);
+    }
+
+    /**
+     * Admin2 dashboard widget: the DB-IP Lite database, when it was last checked with a Check now
+     * button, and the visitors who switched After Dark on per day. Drawn by admin-next/widgets/afterdark.js.
+     */
+    public function onApiDashboardWidgets(Event $event): void
+    {
+        $widgets = $event['widgets'];
+        $widgets[] = [
+            'id' => 'afterdark.status',
+            'plugin' => 'afterdark',
+            'label' => 'After Dark',
+            'icon' => 'Moon',
+            'sizes' => ['sm', 'md', 'lg', 'xl'],
+            'defaultSize' => 'md',
+            'authorize' => 'api.system.read',
+            'scriptUrl' => '/gpm/plugins/afterdark/widget-script',
+            'priority' => 20,
+        ];
+        $event['widgets'] = $widgets;
     }
 
     /**
