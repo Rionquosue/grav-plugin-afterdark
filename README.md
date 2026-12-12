@@ -70,18 +70,16 @@ Until the database has been downloaded, or if it cannot be read, no location is 
 
 Behind a proxy or CDN, the visitor's address must reach Grav: enable the matching `system.http_x_forwarded` setting so Grav reads it from the forwarded header.
 
-### Dashboard widgets
+### Dashboard widget
 
-With Admin2 and the API plugin, the dashboard gets two widgets, for accounts with the System read permission. Their charts are copied from Admin2's Page Views widget (curved line over a fading fill, dashed line for the day or month still running, the 7D to 12M time frames, the change against the period before, hover and arrow-key readouts). After Dark is drawn in deep blue.
+With Admin2 and the API plugin, the dashboard gets an **After Dark** widget, for accounts with the System read permission:
 
-- **Page Views + After Dark:** the Page Views chart, with the visitors who switched After Dark on drawn beside the page views on the same scale.
-- **After Dark:**
-  - **DB-IP Lite database**, on one line: whether it is up to date (with its release month; hover for what the last check found), when it was last checked by the scheduler or by hand, and **Check now**. **Check now** (System write permission) checks DB-IP straight away and downloads a newer database if one is out. Only one check runs at a time.
-  - **Visitors who switched it on:** the same chart for those visitors alone.
+- **DB-IP Lite database**, on one line: whether it is up to date (with its release month; hover for what the last check found), when it was last checked by the scheduler or by hand, and **Check now** (System write permission), which checks DB-IP straight away and downloads a newer database if one is out. Only one check runs at a time.
+- **Page views and After Dark visitors:** a chart copied from Admin2's Page Views widget (curved line over a fading fill, dashed line for the day or month still running, the 7D to 12M time frames, the change against the period before, hover and arrow-key readouts), with the visitors who switched After Dark on drawn in deep blue beside the page views on the same scale.
 
-A visitor counts once per browser session, the first time they confirm their age; switching off and on again doesn't count twice. Visitors in a blocked location aren't counted. Only a number per day is stored, in `user/data/afterdark/activations.json`, kept for 400 days. Each widget remembers its time frame in the browser.
+A visitor counts once per browser session, the first time they confirm their age; switching off and on again doesn't count twice. Visitors in a blocked location aren't counted. Only a number per day is stored, in `user/data/afterdark/activations.json`, kept for 400 days. The widget remembers its time frame in the browser.
 
-The widgets' data comes from `GET /api/v1/afterdark/dashboard`, and Check now posts to `/api/v1/afterdark/geoip/check`.
+The widget's data comes from `GET /api/v1/afterdark/dashboard`, and Check now posts to `/api/v1/afterdark/geoip/check`.
 
 ### Marking pages as after-dark
 

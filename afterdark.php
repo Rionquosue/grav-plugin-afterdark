@@ -208,9 +208,9 @@ class AfterdarkPlugin extends Plugin
     }
 
     /**
-     * Admin2 dashboard widgets, both drawn by admin-next/widgets/afterdark.js:
-     * After Dark (the DB-IP Lite database, its last check and Check now, and the visitors who switched
-     * After Dark on per day), and Page Views + After Dark (the Page Views chart with those visitors added).
+     * Admin2 dashboard widget, drawn by admin-next/widgets/afterdark.js: whether the DB-IP Lite database
+     * is up to date, its last check and Check now, and the Page Views chart with the visitors who
+     * switched After Dark on added to it.
      */
     public function onApiDashboardWidgets(Event $event): void
     {
@@ -220,22 +220,11 @@ class AfterdarkPlugin extends Plugin
             'plugin' => 'afterdark',
             'label' => 'After Dark',
             'icon' => 'Moon',
-            'sizes' => ['sm', 'md', 'lg', 'xl'],
-            'defaultSize' => 'md',
-            'authorize' => 'api.system.read',
-            'scriptUrl' => '/gpm/plugins/afterdark/widget-script',
-            'priority' => 20,
-        ];
-        $widgets[] = [
-            'id' => 'afterdark.views',
-            'plugin' => 'afterdark',
-            'label' => 'Page Views + After Dark',
-            'icon' => 'TrendingUp',
             'sizes' => ['md', 'lg', 'xl'],
             'defaultSize' => 'lg',
             'authorize' => 'api.system.read',
             'scriptUrl' => '/gpm/plugins/afterdark/widget-script',
-            'priority' => 19,
+            'priority' => 20,
         ];
         $event['widgets'] = $widgets;
     }

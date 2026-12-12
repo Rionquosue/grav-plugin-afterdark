@@ -1,8 +1,6 @@
-// Admin2 dashboard widgets for After Dark. One script draws both; the `widget-id` attribute says which:
-//   afterdark.views   Page Views + After Dark: Admin2's Page Views widget with the visitors who switched
-//                     After Dark on added to the chart, in deep blue
-//   afterdark.status  After Dark: whether the DB-IP Lite database is up to date, its last check, Check now,
-//                     and the same chart for the After Dark visitors alone
+// Admin2 dashboard widget for After Dark: whether the DB-IP Lite database is up to date, its last check
+// and Check now, and Admin2's Page Views chart with the visitors who switched After Dark on added to it,
+// in deep blue.
 // A visitor counts once per browser session.
 //
 // The chart, the time frame switch and their markup are cloned from Admin2's Page Views widget
@@ -37,7 +35,6 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 
 // Lucide icons at Admin2's sizes.
 const ICONS = {
-  trendingUp: '<path d="M16 7h6v6"></path><path d="m22 7-8.5 8.5-5-5L2 17"></path>',
   moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>',
   arrowUpRight: '<path d="M7 7h10v10"></path><path d="M7 17 17 7"></path>',
   arrowDownRight: '<path d="m7 7 10 10"></path><path d="M17 7v10H7"></path>',
@@ -95,10 +92,6 @@ class AfterdarkWidget extends HTMLElement {
     this.#range = this.#storedRange() ?? '14d';
     this.#render();
     this.#load();
-  }
-
-  get #views() {
-    return this.getAttribute('widget-id') === 'afterdark.views';
   }
 
   #storedRange() {
@@ -171,12 +164,12 @@ class AfterdarkWidget extends HTMLElement {
     return { range, rows, before: before.length === range.length ? before : null };
   }
 
-  // The series on the chart: page views and After Dark visitors, or the visitors alone.
+  // The series on the chart: page views, and the After Dark visitors beside them.
   #series() {
-    const visitors = { key: 'visitors', color: AFTER_DARK, id: 'visitors', one: 'After Dark visitor', many: 'After Dark visitors' };
-    return this.#views
-      ? [{ key: 'views', color: 'var(--primary)', id: 'views', one: 'view', many: 'views' }, visitors]
-      : [{ ...visitors, one: 'visitor', many: 'visitors' }];
+    return [
+      { key: 'views', color: 'var(--primary)', id: 'views', one: 'view', many: 'views' },
+      { key: 'visitors', color: AFTER_DARK, id: 'visitors', one: 'After Dark visitor', many: 'After Dark visitors' },
+    ];
   }
 
   // SegmentedToggle.svelte, size "sm".
@@ -214,7 +207,7 @@ class AfterdarkWidget extends HTMLElement {
 			</div>`;
     });
     const todayText = series.map((s) => formatNumber(today[s.key])).join(' / ');
-    const todayLabel = this.#views ? 'Today: views / After Dark' : 'Today';
+    const todayLabel = 'Today: views / After Dark';
     return `<div class="flex flex-wrap items-end gap-x-6 gap-y-2" aria-live="polite">
 			${blocks.join('')}
 			<div class="h-8 w-px bg-border"></div>
@@ -247,14 +240,13 @@ class AfterdarkWidget extends HTMLElement {
 		<button type="button" data-check class="ms-auto inline-flex h-6 items-center gap-1 rounded-md bg-primary px-2 text-[0.6875rem] font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:opacity-60" ${this.#checking ? 'disabled' : ''}>
 			${this.#checking ? icon('loader', 11, 'animate-spin') : ''}${this.#checking ? 'Checking…' : 'Check now'}
 		</button>
-	</div>
-	<h3 class="mb-2 text-[0.75rem] font-medium text-muted-foreground">Visitors who switched it on</h3>`;
+	</div>`;
   }
 
   #render() {
-    const title = this.#views ? 'Page Views + After Dark' : 'After Dark';
-    const headIcon = this.#views ? icon('trendingUp', 15, 'lucide-trending-up') : icon('moon', 15, 'lucide-moon');
-    const legend = this.#views && this.#data
+    const title = 'After Dark';
+    const headIcon = icon('moon', 15, 'lucide-moon');
+    const legend = this.#data
       ? `<div class="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[0.6875rem] text-muted-foreground" aria-hidden="true">
 			<span class="inline-flex items-center gap-1.5"><span class="inline-block h-0.5 w-3 rounded-full bg-primary"></span>Page views</span>
 			<span class="inline-flex items-center gap-1.5"><span class="inline-block h-0.5 w-3 rounded-full" style="background: ${AFTER_DARK}"></span>After Dark visitors</span>
@@ -266,7 +258,7 @@ class AfterdarkWidget extends HTMLElement {
 		<h2 class="flex items-center gap-2 text-sm font-semibold text-foreground">${headIcon}${title}</h2>
 		${this.#data ? this.#toggleHtml() : ''}
 	</div>
-	${this.#data && !this.#views ? this.#geoHtml() : ''}
+	${this.#data ? this.#geoHtml() : ''}
 	${this.#data ? this.#summaryHtml() : (this.#failed ? '<p class="text-[0.8125rem] text-muted-foreground">Couldn’t load the After Dark figures.</p>' : '')}
 	${legend}
 	<div data-chart style="display: contents"></div>
@@ -309,7 +301,7 @@ class AfterdarkWidget extends HTMLElement {
     });
     const pts = paths[0].pts;
     const hit = this.#active !== null && this.#active < pts.length ? this.#active : null;
-    const caption = `${this.#views ? 'Page views and After Dark visitors' : 'After Dark visitors'}, ${range.label}`;
+    const caption = `Page views and After Dark visitors, ${range.label}`;
 
     const gradients = paths.map(({ s }) => `<linearGradient id="afterdark-${this.getAttribute('widget-id')}-${s.id}" x1="0" x2="0" y1="0" y2="1">
 						<stop offset="0%" style="stop-color: ${s.color}" stop-opacity="0.3"></stop>
