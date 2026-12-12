@@ -76,7 +76,7 @@ With Admin2 and the API plugin, the dashboard gets two widgets, for accounts wit
 
 - **Page Views + After Dark:** the Page Views chart, with the visitors who switched After Dark on drawn beside the page views on the same scale.
 - **After Dark:**
-  - **DB-IP Lite database:** the installed release (its month), the date DB-IP built it, when it was last checked by the scheduler or by hand and what that check found, and the update schedule. **Check now** (System write permission) checks DB-IP straight away and downloads a newer database if one is out. Only one check runs at a time.
+  - **DB-IP Lite database**, on one line: whether it is up to date (with its release month; hover for what the last check found), when it was last checked by the scheduler or by hand, and **Check now**. **Check now** (System write permission) checks DB-IP straight away and downloads a newer database if one is out. Only one check runs at a time.
   - **Visitors who switched it on:** the same chart for those visitors alone.
 
 A visitor counts once per browser session, the first time they confirm their age; switching off and on again doesn't count twice. Visitors in a blocked location aren't counted. Only a number per day is stored, in `user/data/afterdark/activations.json`, kept for 400 days. Each widget remembers its time frame in the browser.

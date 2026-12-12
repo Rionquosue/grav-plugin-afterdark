@@ -1,7 +1,7 @@
 // Admin2 dashboard widgets for After Dark. One script draws both; the `widget-id` attribute says which:
 //   afterdark.views   Page Views + After Dark: Admin2's Page Views widget with the visitors who switched
 //                     After Dark on added to the chart, in deep blue
-//   afterdark.status  After Dark: the DB-IP Lite database (version, build date, last check, Check now)
+//   afterdark.status  After Dark: whether the DB-IP Lite database is up to date, its last check, Check now,
 //                     and the same chart for the After Dark visitors alone
 // A visitor counts once per browser session.
 //
@@ -226,31 +226,27 @@ class AfterdarkWidget extends HTMLElement {
   }
 
   // The DB-IP Lite database, laid out like the core widgets' lists.
+  // The DB-IP Lite database on one line: whether it is up to date, when it was last checked, Check now.
   #geoHtml() {
     const geo = this.#data.geo;
-    const rows = [
-      ['Version', geo.installed ? (geo.release ?? 'Unknown release') : 'Not downloaded'],
-      ...(geo.built ? [['Built', new Date(geo.built * 1000).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })]] : []),
-      ['Last checked', geo.checked ? ago(geo.checked) : 'Never'],
-      ...(geo.error ? [['Last result', geo.error, 'text-destructive']] : geo.result ? [['Last result', geo.result]] : []),
-      ['Schedule', geo.schedule || 'Off'],
-    ];
-    let note = '';
-    if (!geo.enabled) note = 'GeoIP is off in the plugin settings, so no location is blocked.';
-    else if (!geo.locations) note = 'No blocked locations are set, so the scheduler doesn’t check for updates.';
-    else if (!geo.installed) note = 'No location is blocked until the database is downloaded.';
+    let status = `Yes (${escapeHtml(geo.release ?? 'unknown release')})`;
+    let statusClass = 'text-foreground';
+    let statusTitle = geo.result ?? '';
+    if (!geo.installed) {
+      status = 'Not downloaded';
+      statusClass = 'text-destructive';
+    } else if (geo.error) {
+      status = 'Check failed';
+      statusClass = 'text-destructive';
+      statusTitle = geo.error;
+    }
 
-    return `<div class="mb-4">
-		<div class="mb-2 flex items-center justify-between gap-2">
-			<h3 class="text-[0.75rem] font-medium text-muted-foreground">DB-IP Lite database</h3>
-			<button type="button" data-check class="inline-flex h-6 items-center gap-1 rounded-md bg-primary px-2 text-[0.6875rem] font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:opacity-60" ${this.#checking ? 'disabled' : ''}>
-				${this.#checking ? icon('loader', 11, 'animate-spin') : ''}${this.#checking ? 'Checking…' : 'Check now'}
-			</button>
-		</div>
-		<dl class="grid gap-x-3 gap-y-1 text-[0.75rem]" style="grid-template-columns: auto minmax(0, 1fr)">
-			${rows.map(([term, value, extra]) => `<dt class="text-muted-foreground">${term}</dt><dd class="min-w-0 break-words ${extra ?? 'text-foreground'}">${escapeHtml(value)}</dd>`).join('')}
-		</dl>
-		${note ? `<p class="mt-2 text-[0.6875rem] text-muted-foreground">${note}</p>` : ''}
+    return `<div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.75rem]">
+		<span title="${escapeHtml(statusTitle)}"><span class="text-muted-foreground">DB-IP up to date:</span> <span class="${statusClass}">${status}</span></span>
+		<span><span class="text-muted-foreground">Last checked:</span> <span class="text-foreground">${geo.checked ? ago(geo.checked) : 'Never'}</span></span>
+		<button type="button" data-check class="ms-auto inline-flex h-6 items-center gap-1 rounded-md bg-primary px-2 text-[0.6875rem] font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 disabled:opacity-60" ${this.#checking ? 'disabled' : ''}>
+			${this.#checking ? icon('loader', 11, 'animate-spin') : ''}${this.#checking ? 'Checking…' : 'Check now'}
+		</button>
 	</div>
 	<h3 class="mb-2 text-[0.75rem] font-medium text-muted-foreground">Visitors who switched it on</h3>`;
   }
