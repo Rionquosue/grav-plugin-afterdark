@@ -1,3 +1,10 @@
+# v0.2.10
+## 12/11/2026
+
+1. [](#improved)
+    * One **After Dark** dashboard widget instead of two: the DB-IP Lite status line, then the Page Views chart with the After Dark visitors beside the page views. The separate Page Views + After Dark widget and the visitors-only chart are gone
+    * The widget's sizes are medium to full width, large by default, so the chart has room
+
 # v0.2.9
 ## 12/11/2026
 
